@@ -4,13 +4,16 @@ namespace App\Services;
 
 use App\Models\Appointment;
 use App\Enums\AppointmentStatus;
-use App\Enums\TimeSlotStatus;
 use App\Notifications\AppointmentCancelledNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class AppointmentCancellationService
 {
+    public function __construct(private AppointmentTransitionService $transitions)
+    {
+    }
+
     /**
      * Cancel an appointment.
      *
@@ -27,25 +30,10 @@ class AppointmentCancellationService
             throw new \Illuminate\Auth\Access\AuthorizationException('This action is unauthorized.');
         }
 
-        // 2. Validate state (only allow PENDING or CONFIRMED to be cancelled)
-        if (!in_array($appointment->status, [AppointmentStatus::PENDING, AppointmentStatus::CONFIRMED])) {
-            throw new \InvalidArgumentException('Only pending or confirmed appointments can be cancelled.');
-        }
-
-        // 3. Perform cancellation in database transaction
+        // 2. Cancel and notify together. The transition re-checks the state under a lock,
+        // and AppointmentObserver releases the slot.
         DB::transaction(function () use ($appointment) {
-            // Lock and release slot
-            $timeSlot = $appointment->time_slot()->lockForUpdate()->first();
-            if ($timeSlot) {
-                $timeSlot->update([
-                    'status' => TimeSlotStatus::AVAILABLE,
-                ]);
-            }
-
-            // Update status
-            $appointment->update([
-                'status' => AppointmentStatus::CANCELLED,
-            ]);
+            $this->transitions->transition($appointment, AppointmentStatus::CANCELLED);
 
             // Notify patient
             $patientUser = $appointment->patient?->user;

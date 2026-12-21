@@ -477,7 +477,7 @@ class CareNestBusinessLogicTest extends TestCase
         $this->assertEquals(AppointmentStatus::CANCELLED, $appointment->fresh()->status);
 
         // Reset status for further tests
-        $appointment->update(['status' => AppointmentStatus::PENDING]);
+        $appointment->updateQuietly(['status' => AppointmentStatus::PENDING]);
 
         // D. Doctor 1 can cancel their own appointment
         $this->actingAs($doctorUser1);
@@ -485,7 +485,7 @@ class CareNestBusinessLogicTest extends TestCase
         $this->assertEquals(AppointmentStatus::CANCELLED, $appointment->fresh()->status);
 
         // Reset status for further tests
-        $appointment->update(['status' => AppointmentStatus::PENDING]);
+        $appointment->updateQuietly(['status' => AppointmentStatus::PENDING]);
 
         // E. Admin can cancel any appointment
         $this->actingAs($adminUser);

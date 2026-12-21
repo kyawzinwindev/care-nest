@@ -192,7 +192,11 @@ class AppointmentForm
                             ->dehydrated(),
                         Select::make('status')
                             ->label('Appointment Status')
-                            ->options(AppointmentStatus::options())
+                            ->options(fn ($record) => $record
+                                ? collect([$record->status, ...$record->status->allowedTransitions()])
+                                    ->mapWithKeys(fn (AppointmentStatus $status) => [$status->value => $status->label()])
+                                    ->all()
+                                : AppointmentStatus::options())
                             ->required()
                             ->disabled(function ($record) {
                                 if ($record && in_array($record->status, [AppointmentStatus::FINISHED, AppointmentStatus::CANCELLED])) {

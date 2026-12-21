@@ -216,10 +216,10 @@
                                         @endif
                                     @endforeach
                                 </div>
-                                @error('timeSlotId')
-                                    <span class="text-xs text-rose-500 mt-2 block">{{ $message }}</span>
-                                @enderror
                             @endif
+                            @error('timeSlotId')
+                                <span class="text-xs text-rose-500 mt-2 block">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
 
@@ -344,7 +344,7 @@
                                     </div>
                                     <div>
                                         <span class="text-xs text-slate-500 block">Scheduled Time Slot</span>
-                                        <span class="font-bold text-white">{{ Carbon\Carbon::parse($date)->format('M d, Y') }}</span>
+                                        <span class="font-bold text-white">{{ $this->selectedTimeSlot?->schedule->date->format('M d, Y') }}</span>
                                         <span class="text-xs text-cyan-400 block mt-0.5">{{ $this->selectedTimeSlot?->start_time }} - {{ $this->selectedTimeSlot?->end_time }}</span>
                                     </div>
                                     <div class="pt-4 border-t border-slate-800/80 flex justify-between items-center text-lg">

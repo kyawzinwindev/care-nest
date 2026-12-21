@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\Appointment;
 use App\Enums\AppointmentStatus;
 use App\Enums\TimeSlotStatus;
+use App\Exceptions\InvalidAppointmentTransition;
 use Illuminate\Support\Facades\DB;
 
 class AppointmentObserver
@@ -14,6 +15,14 @@ class AppointmentObserver
      */
     public function updating(Appointment $appointment): void
     {
+        if ($appointment->isDirty('status')) {
+            $from = $appointment->getOriginal('status');
+
+            if (! $from->canTransitionTo($appointment->status)) {
+                throw InvalidAppointmentTransition::between($from, $appointment->status);
+            }
+        }
+
         if ($appointment->isDirty('status') && $appointment->status === AppointmentStatus::CONFIRMED) {
             $payment = $appointment->payment()->first();
             if (!$payment || $payment->status !== \App\Enums\PaymentStatus::PAID) {
@@ -33,7 +42,12 @@ class AppointmentObserver
             if ($appointment->status === AppointmentStatus::CANCELLED) {
                 DB::transaction(function () use ($appointment) {
                     $timeSlot = $appointment->time_slot()->lockForUpdate()->first();
-                    if ($timeSlot) {
+                    $isHeldByAnother = Appointment::where('time_slot_id', $appointment->time_slot_id)
+                        ->whereKeyNot($appointment->getKey())
+                        ->where('status', '<>', AppointmentStatus::CANCELLED)
+                        ->exists();
+
+                    if ($timeSlot && ! $isHeldByAnother) {
                         $timeSlot->update([
                             'status' => TimeSlotStatus::AVAILABLE,
                         ]);

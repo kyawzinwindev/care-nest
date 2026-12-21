@@ -8,6 +8,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\Role;
 use App\Enums\Specialization;
 use App\Enums\TimeSlotStatus;
+use App\Exceptions\BookingUnavailable;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
@@ -16,6 +17,7 @@ use App\Models\Schedule;
 use App\Models\Service;
 use App\Models\TimeSlot;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -107,8 +109,11 @@ class BookingWizard extends Component
         if (!$this->specialization) {
             return collect();
         }
-        // Doctors with matching specialization
-        return Doctor::where('specialization', $this->specialization)->with('user')->get();
+        // Doctors with matching specialization who offer the selected service
+        return Doctor::where('specialization', $this->specialization)
+            ->whereHas('services', fn ($query) => $query->whereKey($this->serviceId))
+            ->with('user')
+            ->get();
     }
 
     public function getSelectedDoctorProperty()
@@ -123,7 +128,7 @@ class BookingWizard extends Component
         }
         // Return distinct dates of future schedules for this doctor
         return Schedule::where('doctor_id', $this->doctorId)
-            ->where('date', '>=', now()->format('Y-m-d'))
+            ->where('date', '>=', now(config('app.clinic_timezone'))->format('Y-m-d'))
             ->orderBy('date', 'asc')
             ->pluck('date');
     }
@@ -143,8 +148,11 @@ class BookingWizard extends Component
         }
 
         return TimeSlot::where('schedule_id', $schedule->id)
+            ->with('schedule')
             ->orderBy('start_time', 'asc')
-            ->get();
+            ->get()
+            ->filter(fn (TimeSlot $slot) => $slot->startsAt()->isFuture())
+            ->values();
     }
 
     public function getSelectedTimeSlotProperty()
@@ -185,10 +193,18 @@ class BookingWizard extends Component
         $this->goToStep(3);
     }
 
+    /**
+     * A slot belongs to one date, so changing the date discards the selection.
+     */
+    public function updatedDate(): void
+    {
+        $this->timeSlotId = null;
+    }
+
     public function selectTimeSlot($id)
     {
         $slot = TimeSlot::find($id);
-        if ($slot && $slot->status === TimeSlotStatus::AVAILABLE) {
+        if ($slot?->isBookable()) {
             $this->timeSlotId = $id;
         }
     }
@@ -305,8 +321,17 @@ class BookingWizard extends Component
                     ->lockForUpdate()
                     ->first();
 
-                if (!$timeSlot || $timeSlot->status !== TimeSlotStatus::AVAILABLE) {
-                    throw new \Exception('This time slot has already been booked by another user.');
+                if (!$timeSlot?->isBookable()) {
+                    throw new BookingUnavailable('This time slot is no longer available. Please choose another.');
+                }
+
+                // Livewire properties can be changed by the browser, so the doctor comes
+                // from the slot, and the service must be one that doctor offers.
+                $doctor = $timeSlot->schedule->doctor;
+                $service = $doctor->services()->whereKey($this->serviceId)->first();
+
+                if ($doctor->id !== $this->doctorId || !$service) {
+                    throw new BookingUnavailable('This time slot does not match the selected doctor and service. Please choose again.');
                 }
 
                 $user = Auth::user();
@@ -329,9 +354,9 @@ class BookingWizard extends Component
 
                 $appointment = Appointment::create([
                     'patient_id' => $patient->id,
-                    'doctor_id' => $this->doctorId,
-                    'service_id' => $this->serviceId,
-                    'time_slot_id' => $this->timeSlotId,
+                    'doctor_id' => $doctor->id,
+                    'service_id' => $service->id,
+                    'time_slot_id' => $timeSlot->id,
                     'status' => AppointmentStatus::PENDING,
                 ]);
 
@@ -342,7 +367,7 @@ class BookingWizard extends Component
                 $screenshotPath = $this->screenshot->store('payments', 'public');
                 Payment::create([
                     'appointment_id' => $appointment->id,
-                    'amount' => $this->selectedService->price,
+                    'amount' => $service->price,
                     'method' => PaymentMethod::from($this->paymentMethod),
                     'status' => PaymentStatus::PENDING,
                     'screenshot' => $screenshotPath,
@@ -353,10 +378,22 @@ class BookingWizard extends Component
             session()->flash('message', 'Appointment booked successfully!');
             return redirect()->to('/');
 
+        } catch (BookingUnavailable $e) {
+            $this->returnToSlotSelection($e->getMessage());
+        } catch (UniqueConstraintViolationException $e) {
+            report($e);
+            $this->returnToSlotSelection('This time slot is no longer available. Please choose another.');
         } catch (\Exception $e) {
-            $this->addError('timeSlotId', $e->getMessage());
-            $this->step = 3; // Redirect back to time slot selection
+            report($e);
+            $this->returnToSlotSelection('We could not complete your booking. Please try again.');
         }
+    }
+
+    protected function returnToSlotSelection(string $message): void
+    {
+        $this->timeSlotId = null;
+        $this->addError('timeSlotId', $message);
+        $this->step = 3;
     }
 
     public function render()
