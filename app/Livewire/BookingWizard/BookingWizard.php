@@ -18,10 +18,13 @@ use App\Models\Schedule;
 use App\Models\Service;
 use App\Models\TimeSlot;
 use App\Models\User;
+use App\Services\PromptPayQr;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -44,7 +47,6 @@ class BookingWizard extends Component
     public ?int $timeSlotId = null;
 
     // Step 4 User & Patient info
-    public string $paymentType = 'online'; // Always online in the new flow
     public bool $isLogin = false; // toggle between login & register
     public string $loginEmail = '';
     public string $loginPassword = '';
@@ -58,7 +60,7 @@ class BookingWizard extends Component
     public string $height = '';
 
     // Step 5 Online Payment info
-    public string $paymentMethod = 'card';
+    public string $paymentMethod = '';
     public $screenshot;
 
     // Query parameters / URL properties
@@ -66,6 +68,8 @@ class BookingWizard extends Component
 
     public function mount()
     {
+        $this->paymentMethod = array_key_first($this->paymentOptions) ?? '';
+
         if (Auth::check() && Auth::user()->role !== Role::PATIENT) {
             return $this->redirect('/admin');
         }
@@ -82,6 +86,26 @@ class BookingWizard extends Component
         if (Auth::check()) {
             $this->loadPatientDetails();
         }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getPaymentOptionsProperty(): array
+    {
+        return PaymentMethod::onlineOptions();
+    }
+
+    /**
+     * A PromptPay QR for the exact price of the selected service.
+     */
+    public function getPromptPayQrProperty(): ?string
+    {
+        $promptPayId = config('clinic.payment.promptpay_id');
+
+        return $promptPayId && $this->selectedService
+            ? app(PromptPayQr::class)->dataUri($promptPayId, (float) $this->selectedService->price)
+            : null;
     }
 
     public function getServicesProperty()
@@ -121,7 +145,7 @@ class BookingWizard extends Component
         }
         // Return distinct dates of future schedules for this doctor
         return Schedule::where('doctor_id', $this->doctorId)
-            ->where('date', '>=', now(config('app.clinic_timezone'))->format('Y-m-d'))
+            ->where('date', '>=', now(config('clinic.timezone'))->format('Y-m-d'))
             ->orderBy('date', 'asc')
             ->pluck('date');
     }
@@ -319,14 +343,15 @@ class BookingWizard extends Component
             return;
         }
 
-        // Enforce online payment validation (card/qr and screenshot proof are mandatory)
         $this->validate([
-            'paymentMethod' => 'required|in:card,qr',
+            'paymentMethod' => ['required', Rule::in(array_keys($this->paymentOptions))],
             'screenshot' => 'required|image|max:5120', // Max 5MB
         ]);
 
+        $screenshotPath = null;
+
         try {
-            DB::transaction(function () {
+            DB::transaction(function () use (&$screenshotPath) {
                 $timeSlot = TimeSlot::where('id', $this->timeSlotId)
                     ->lockForUpdate()
                     ->first();
@@ -374,7 +399,7 @@ class BookingWizard extends Component
                     'status' => TimeSlotStatus::BOOKED
                 ]);
 
-                $screenshotPath = $this->screenshot->store('payments', 'public');
+                $screenshotPath = $this->screenshot->store('payments', Payment::RECEIPT_DISK);
                 Payment::create([
                     'appointment_id' => $appointment->id,
                     'amount' => $service->price,
@@ -389,18 +414,22 @@ class BookingWizard extends Component
             return redirect()->to('/');
 
         } catch (BookingUnavailable $e) {
-            $this->returnToSlotSelection($e->getMessage());
+            $this->returnToSlotSelection($e->getMessage(), $screenshotPath);
         } catch (UniqueConstraintViolationException $e) {
             report($e);
-            $this->returnToSlotSelection('This time slot is no longer available. Please choose another.');
+            $this->returnToSlotSelection('This time slot is no longer available. Please choose another.', $screenshotPath);
         } catch (\Exception $e) {
             report($e);
-            $this->returnToSlotSelection('We could not complete your booking. Please try again.');
+            $this->returnToSlotSelection('We could not complete your booking. Please try again.', $screenshotPath);
         }
     }
 
-    protected function returnToSlotSelection(string $message): void
+    protected function returnToSlotSelection(string $message, ?string $orphanedScreenshot): void
     {
+        if ($orphanedScreenshot) {
+            Storage::disk(Payment::RECEIPT_DISK)->delete($orphanedScreenshot);
+        }
+
         $this->timeSlotId = null;
         $this->addError('timeSlotId', $message);
         $this->step = 3;

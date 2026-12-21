@@ -36,7 +36,7 @@ class TimeSlot extends Model
     {
         return Carbon::parse(
             $this->schedule->date->format('Y-m-d').' '.$this->start_time,
-            config('app.clinic_timezone'),
+            config('clinic.timezone'),
         );
     }
 

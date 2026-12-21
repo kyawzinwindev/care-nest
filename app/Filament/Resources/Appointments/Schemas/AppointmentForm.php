@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Appointments\Schemas;
 
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
+use App\Models\Payment;
 use App\Enums\TimeSlotStatus;
 use App\Enums\AppointmentStatus;
 use Filament\Forms\Components\Select;
@@ -156,19 +157,21 @@ class AppointmentForm
                         Select::make('payment_method')
                             ->label('Payment Method')
                             ->options(PaymentMethod::options())
+                            ->live()
                             ->required(),
                         TextInput::make('payment_amount')
                             ->label('Amount')
                             ->numeric()
-                            ->prefix('$')
+                            ->minValue(0)
+                            ->prefix('THB')
                             ->required(),
                         FileUpload::make('payment_screenshot')
                             ->label('Payslip Upload (Screenshot)')
                             ->image()
-                            ->disk('public')
+                            ->disk(Payment::RECEIPT_DISK)
                             ->directory('payments')
-                            ->visibility('public')
-                            ->required(),
+                            ->visibility('private')
+                            ->required(fn (Get $get) => $get('payment_method') !== PaymentMethod::CASH->value),
                     ])
                     ->visible(fn ($livewire) => $livewire instanceof \Filament\Resources\Pages\CreateRecord),
                 Section::make('Consultation & Prescription')

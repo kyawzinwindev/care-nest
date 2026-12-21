@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Appointment;
 use App\Enums\AppointmentStatus;
+use App\Enums\Role;
 use App\Notifications\AppointmentCancelledNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -30,8 +31,12 @@ class AppointmentCancellationService
             throw new \Illuminate\Auth\Access\AuthorizationException('This action is unauthorized.');
         }
 
+        if (auth()->user()?->role === Role::PATIENT && $problem = $appointment->patientCancellationProblem()) {
+            throw new \InvalidArgumentException($problem);
+        }
+
         // 2. Cancel and notify together. The transition re-checks the state under a lock,
-        // and AppointmentObserver releases the slot.
+        // and AppointmentObserver releases the slot and records any refund due.
         DB::transaction(function () use ($appointment) {
             $this->transitions->transition($appointment, AppointmentStatus::CANCELLED);
 

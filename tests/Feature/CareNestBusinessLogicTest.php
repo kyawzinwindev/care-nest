@@ -516,7 +516,7 @@ class CareNestBusinessLogicTest extends TestCase
         // 4. Create Schedule and TimeSlot
         $schedule = Schedule::create([
             'doctor_id' => $doctor->id,
-            'date' => now()->addDay()->format('Y-m-d'),
+            'date' => now()->addDays(3)->format('Y-m-d'),
             'start_time' => '09:00:00',
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60

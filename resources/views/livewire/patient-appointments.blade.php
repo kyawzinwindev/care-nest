@@ -74,11 +74,15 @@
                         <!-- Actions -->
                         <div class="w-full md:w-auto flex justify-end shrink-0">
                             @if ($appointment->status === App\Enums\AppointmentStatus::PENDING || $appointment->status === App\Enums\AppointmentStatus::CONFIRMED)
+                                @if ($problem = $appointment->patientCancellationProblem())
+                                <span class="text-xs text-slate-500 max-w-[220px]">{{ $problem }}</span>
+                                @else
                                 <button wire:click="cancelAppointment({{ $appointment->id }})"
                                     wire:confirm="Are you sure you want to cancel this appointment?"
                                     class="text-xs font-semibold text-rose-400 hover:text-rose-350 hover:bg-rose-500/10 px-3.5 py-2 rounded-xl border border-rose-500/20 hover:border-rose-500/30 transition-all w-full md:w-auto text-center">
                                     Cancel Booking
                                 </button>
+                                @endif
                             @elseif ($appointment->status === App\Enums\AppointmentStatus::FINISHED)
                                 <a href="{{ route('appointments.medical-record', $appointment->id) }}"
                                    class="text-xs font-bold text-cyan-400 hover:text-cyan-350 hover:bg-cyan-500/10 px-4 py-2.5 rounded-xl border border-cyan-500/20 hover:border-cyan-500/30 transition-all w-full md:w-auto text-center flex items-center justify-center gap-1.5"

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PaymentReceiptController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -55,6 +56,10 @@ Route::middleware(['auth', 'patient.only'])->group(function () {
         ]);
     });
 });
+
+Route::get('/payments/{payment}/receipt', PaymentReceiptController::class)
+    ->name('payments.receipt')
+    ->middleware('auth');
 
 Route::get('/user-manual', function () {
     $path = public_path('manuals/user-manual.pdf');

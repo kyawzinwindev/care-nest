@@ -1,0 +1,37 @@
+<?php
+
+return [
+
+    /*
+    | Schedules store the clinic's local wall-clock date and time. This timezone decides
+    | whether a slot has started, what "today" is, and how staff see timestamps.
+    | Timestamps themselves are still stored in UTC (app.timezone).
+    */
+
+    'timezone' => env('CLINIC_TIMEZONE', 'Asia/Bangkok'),
+
+    /*
+    | How patients pay. A method is only offered once its details are set, and online
+    | booking is closed while neither is. The PromptPay ID is a Thai mobile number,
+    | a 13-digit national or tax ID, or a 15-digit e-wallet ID.
+    */
+
+    'payment' => [
+        'bank_name' => env('CLINIC_BANK_NAME'),
+        'account_name' => env('CLINIC_BANK_ACCOUNT_NAME'),
+        'account_number' => env('CLINIC_BANK_ACCOUNT_NUMBER'),
+        'promptpay_id' => env('CLINIC_PROMPTPAY_ID'),
+    ],
+
+    'booking' => [
+        // Unreviewed bookings one patient may hold at a time.
+        'max_pending_per_patient' => (int) env('CLINIC_MAX_PENDING_BOOKINGS', 3),
+
+        // Notice a patient must give to cancel a confirmed visit online. Staff are not limited.
+        'cancellation_notice_hours' => (int) env('CLINIC_CANCELLATION_NOTICE_HOURS', 24),
+
+        // Cancel bookings the clinic has not reviewed after this many hours. 0 turns this off.
+        'pending_expiry_hours' => (int) env('CLINIC_PENDING_EXPIRY_HOURS', 0),
+    ],
+
+];

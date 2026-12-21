@@ -2,11 +2,8 @@
 
 namespace App\Filament\Resources\Payments;
 
-use App\Filament\Resources\Payments\Pages\CreatePayment;
-use App\Filament\Resources\Payments\Pages\EditPayment;
-use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Filament\Resources\Payments\Pages\ViewPayment;
-use App\Filament\Resources\Payments\Schemas\PaymentForm;
+use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Filament\Resources\Payments\Schemas\PaymentInfolist;
 use App\Filament\Resources\Payments\Tables\PaymentsTable;
 use App\Models\Payment;
@@ -28,11 +25,6 @@ class PaymentResource extends Resource
     public static function getNavigationSort(): ?int
     {
         return 6;
-    }
-
-    public static function form(Schema $schema): Schema
-    {
-        return PaymentForm::configure($schema);
     }
 
     public static function infolist(Schema $schema): Schema
@@ -61,14 +53,14 @@ class PaymentResource extends Resource
     #[Override]
     public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->role === \App\Enums\Role::ROOT || auth()->user()?->role === \App\Enums\Role::ADMIN;
+        return false; // Payments change only through the reviewed actions in PaymentsTable.
     }
 
     public static function getPages(): array
     {
         return [
             'index' => ListPayments::route('/'),
-            'edit' => EditPayment::route('/{record}/edit'),
+            'view' => ViewPayment::route('/{record}'),
         ];
     }
 }

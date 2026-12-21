@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Appointment;
 use App\Enums\AppointmentStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\TimeSlotStatus;
 use App\Exceptions\InvalidAppointmentTransition;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ class AppointmentObserver
 
         if ($appointment->isDirty('status') && $appointment->status === AppointmentStatus::CONFIRMED) {
             $payment = $appointment->payment()->first();
-            if (!$payment || $payment->status !== \App\Enums\PaymentStatus::PAID) {
+            if (!$payment || $payment->status !== PaymentStatus::PAID) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'status' => 'Appointment cannot be confirmed because payment status is not Paid.',
                 ]);
@@ -41,6 +42,11 @@ class AppointmentObserver
         if ($appointment->wasChanged('status')) {
             if ($appointment->status === AppointmentStatus::CANCELLED) {
                 DB::transaction(function () use ($appointment) {
+                    $appointment->payment()
+                        ->where('status', PaymentStatus::PAID)
+                        ->first()
+                        ?->update(['status' => PaymentStatus::REFUND_DUE]);
+
                     $timeSlot = $appointment->time_slot()->lockForUpdate()->first();
                     $isHeldByAnother = Appointment::where('time_slot_id', $appointment->time_slot_id)
                         ->whereKeyNot($appointment->getKey())

@@ -68,13 +68,6 @@ return [
     'timezone' => 'UTC',
 
     /*
-    | Schedules store the clinic's local wall-clock date and time. This is the
-    | timezone used to decide whether a time slot has already started.
-    */
-
-    'clinic_timezone' => env('CLINIC_TIMEZONE', 'Asia/Bangkok'),
-
-    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

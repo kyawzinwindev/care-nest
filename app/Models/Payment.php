@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
+    /** Receipts are financial records, so they never go on the public disk. */
+    public const RECEIPT_DISK = 'local';
+
     protected $fillable = [
         'amount',
         'method',
@@ -26,6 +29,11 @@ class Payment extends Model
             'status' => PaymentStatus::class,
             'paid_at' => 'datetime'
         ];
+    }
+
+    public function receiptUrl(): ?string
+    {
+        return $this->screenshot ? route('payments.receipt', $this) : null;
     }
 
     public function appointment(): BelongsTo

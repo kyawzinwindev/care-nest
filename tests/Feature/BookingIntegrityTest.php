@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\AppointmentStatus;
-use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\Role;
 use App\Enums\Specialization;
@@ -13,47 +12,33 @@ use App\Filament\Resources\Appointments\Pages\EditAppointment;
 use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Livewire\BookingWizard\BookingWizard;
 use App\Models\Appointment;
-use App\Models\Doctor;
 use App\Models\Payment;
-use App\Models\Schedule;
-use App\Models\Service;
 use App\Models\TimeSlot;
 use App\Models\User;
 use App\Notifications\AppointmentCancelledNotification;
 use App\Services\AppointmentCancellationService;
 use App\Services\PaymentApprovalService;
 use App\Services\PaymentRejectionService;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\ClinicFixtures;
 use Tests\TestCase;
 
 class BookingIntegrityTest extends TestCase
 {
+    use ClinicFixtures;
     use RefreshDatabase;
-
-    private Doctor $doctor;
-
-    private Service $service;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        Mail::fake();
-        Storage::fake('public');
-
-        // 08:00 in Bangkok, before the clinic opens.
-        $this->travelTo('2026-03-10 01:00:00');
-
-        $this->service = $this->createService(1500);
-        $this->doctor = $this->createDoctor($this->service);
+        $this->setUpClinic();
     }
 
     // --- Appointment state changes ---
@@ -212,6 +197,8 @@ class BookingIntegrityTest extends TestCase
         $this->assertSame($this->service->id, $appointment->service_id);
         $this->assertEquals(1500, $appointment->payment->amount);
         $this->assertSame(TimeSlotStatus::BOOKED, $slot->fresh()->status);
+        Storage::disk('local')->assertExists($appointment->payment->screenshot);
+        Storage::disk('public')->assertMissing($appointment->payment->screenshot);
     }
 
     public function test_a_service_the_doctor_does_not_offer_is_refused(): void
@@ -291,87 +278,6 @@ class BookingIntegrityTest extends TestCase
     }
 
     // --- Helpers ---
-
-    private function createPatient(): User
-    {
-        $user = User::factory()->create(['role' => Role::PATIENT]);
-        $user->patient()->create(['dob' => '1990-01-01', 'weight' => 70, 'height' => 170]);
-
-        return $user;
-    }
-
-    private function createDoctor(Service $service): Doctor
-    {
-        $doctor = User::factory()->create(['role' => Role::DOCTOR])
-            ->doctor()->create(['specialization' => Specialization::CARDIOLOGY]);
-        $doctor->services()->attach($service);
-
-        return $doctor;
-    }
-
-    private function createService(int $price): Service
-    {
-        return Service::create([
-            'name' => "Consultation {$price}",
-            'description' => 'Test service',
-            'price' => $price,
-            'specialization' => Specialization::CARDIOLOGY,
-        ]);
-    }
-
-    /**
-     * @return Collection<int, TimeSlot>
-     */
-    private function createSlots(int $daysAhead = 1)
-    {
-        return Schedule::create([
-            'doctor_id' => $this->doctor->id,
-            'date' => now()->addDays($daysAhead)->format('Y-m-d'),
-            'start_time' => '09:00:00',
-            'end_time' => '11:00:00',
-            'slot_duration_minutes' => 30,
-        ])->time_slots()->orderBy('start_time')->get();
-    }
-
-    private function createAppointment(
-        TimeSlot $slot,
-        AppointmentStatus $status = AppointmentStatus::PENDING,
-    ): Appointment {
-        $appointment = Appointment::create([
-            'patient_id' => $this->createPatient()->patient->id,
-            'doctor_id' => $this->doctor->id,
-            'service_id' => $this->service->id,
-            'time_slot_id' => $slot->id,
-            'status' => $status,
-        ]);
-
-        if ($status !== AppointmentStatus::CANCELLED) {
-            TimeSlot::whereKey($slot->id)->update(['status' => TimeSlotStatus::BOOKED]);
-        }
-
-        Payment::create([
-            'appointment_id' => $appointment->id,
-            'amount' => $this->service->price,
-            'method' => PaymentMethod::QR,
-            'status' => PaymentStatus::PENDING,
-        ]);
-
-        return $appointment;
-    }
-
-    /**
-     * @return array{Appointment, Appointment, TimeSlot}
-     */
-    private function cancelThenRebook(): array
-    {
-        $slot = $this->createSlots()->first();
-        $cancelled = $this->createAppointment($slot);
-
-        $this->actingAs($cancelled->patient->user);
-        app(AppointmentCancellationService::class)->cancel($cancelled);
-
-        return [$cancelled, $this->createAppointment($slot), $slot];
-    }
 
     private function wizardAtSlots(): Testable
     {

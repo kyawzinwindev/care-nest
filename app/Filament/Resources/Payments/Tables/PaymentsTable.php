@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Payments\Tables;
 use App\Enums\AppointmentStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Models\Payment;
 use App\Services\PaymentApprovalService;
+use App\Services\PaymentRefundService;
 use App\Services\PaymentRejectionService;
 use Filament\Notifications\Notification;
 use Filament\Tables\Actions\Action;
@@ -35,24 +37,21 @@ class PaymentsTable
                     ->money('THB'),
 
                 TextColumn::make('method')
+                    ->formatStateUsing(fn (PaymentMethod $state) => $state->label())
                     ->badge(),
 
                 ImageColumn::make('screenshot')
                     ->label('Receipt')
-                    ->disk('public')
-                    ->url(fn($record) => $record->screenshot ? '/storage/' . $record->screenshot : null, shouldOpenInNewTab: true),
+                    ->state(fn (Payment $record) => $record->receiptUrl())
+                    ->url(fn (Payment $record) => $record->receiptUrl(), shouldOpenInNewTab: true),
 
                 TextColumn::make('paid_at')
-                    ->dateTime(),
+                    ->dateTime(timezone: config('clinic.timezone')),
 
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn (PaymentStatus $state): string => match ($state) {
-                        PaymentStatus::PENDING => 'warning',
-                        PaymentStatus::PAID => 'success',
-                        PaymentStatus::FAILED => 'danger',
-                        PaymentStatus::REJECTED => 'danger',
-                    }),
+                    ->formatStateUsing(fn (PaymentStatus $state) => $state->label())
+                    ->color(fn (PaymentStatus $state) => $state->color()),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -112,6 +111,10 @@ class PaymentsTable
                             ->danger()
                             ->send();
                     }),
+                self::refundAction('refund_due', 'Money received, refund', PaymentStatus::PENDING, 'markDue')
+                    ->modalDescription('Use this if the patient really paid before the appointment was cancelled.'),
+                self::refundAction('refunded', 'Mark refunded', PaymentStatus::REFUND_DUE, 'markRefunded')
+                    ->modalDescription('Confirm only after the money has been sent back to the patient.'),
                 DeleteAction::make(),
             ])
             ->bulkActions([
@@ -119,5 +122,27 @@ class PaymentsTable
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    private static function refundAction(string $name, string $label, PaymentStatus $from, string $method): Action
+    {
+        return Action::make($name)
+            ->label($label)
+            ->icon('heroicon-o-arrow-uturn-left')
+            ->color('warning')
+            ->visible(fn (Payment $record) => $record->status === $from
+                && $record->appointment?->status === AppointmentStatus::CANCELLED)
+            ->requiresConfirmation()
+            ->action(function (Payment $record) use ($method) {
+                try {
+                    app(PaymentRefundService::class)->{$method}($record);
+                } catch (InvalidArgumentException $e) {
+                    Notification::make()->title('Payment not updated')->body($e->getMessage())->danger()->send();
+
+                    return;
+                }
+
+                Notification::make()->title('Payment: '.$record->status->label())->success()->send();
+            });
     }
 }
