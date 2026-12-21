@@ -51,7 +51,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.25rem')
             ->favicon(fn (): string => asset('favicon.svg'))
             ->navigationGroups(['Daily work', 'Clinic setup', 'Website', 'Security'])
-            ->login()
+            ->login(\App\Filament\Auth\Login::class)
             ->passwordReset()
             ->profile()
             ->multiFactorAuthentication(

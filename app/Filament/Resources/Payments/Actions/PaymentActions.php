@@ -28,6 +28,7 @@ class PaymentActions
                 label: 'Approve',
                 done: 'Payment approved and appointment confirmed',
                 run: fn (Payment $payment) => app(PaymentApprovalService::class)->approve($payment),
+                warning: fn (Payment $payment) => self::visitWarning($payment),
             )
                 ->icon('heroicon-o-check')
                 ->color('success')
@@ -75,13 +76,31 @@ class PaymentActions
         return $payment->status === $status && $payment->appointment?->status === AppointmentStatus::CANCELLED;
     }
 
-    private static function step(string $name, string $label, string $done, \Closure $run): Action
+    /**
+     * The money may still be right, so staff decide, but they should not confirm such a visit unknowingly.
+     */
+    private static function visitWarning(Payment $payment): ?string
+    {
+        $slot = $payment->appointment?->time_slot;
+
+        return match (true) {
+            ! $slot => null,
+            $slot->startsAt()->isPast() => 'This visit time has already passed. If the patient was not seen, reject the payment or reschedule the visit.',
+            $slot->schedule->isClosed() => 'The clinic is closed or the doctor is on leave that day. Reschedule this visit after approving.',
+            default => null,
+        };
+    }
+
+    private static function step(string $name, string $label, string $done, \Closure $run, ?\Closure $warning = null): Action
     {
         return Action::make($name)
             ->label($label)
             ->requiresConfirmation()
             ->modalWidth('lg')
-            ->modalContent(fn (Payment $record) => view('filament.payment-review', ['payment' => $record]))
+            ->modalContent(fn (Payment $record) => view('filament.payment-review', [
+                'payment' => $record,
+                'warning' => $warning ? $warning($record) : null,
+            ]))
             ->action(function (Payment $record) use ($run, $done) {
                 try {
                     $run($record);

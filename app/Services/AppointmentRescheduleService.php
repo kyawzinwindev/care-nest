@@ -27,7 +27,7 @@ class AppointmentRescheduleService
         DB::transaction(function () use ($appointment, $newSlotId) {
             $current = Appointment::whereKey($appointment->getKey())->lockForUpdate()->firstOrFail();
 
-            if (! in_array($current->status, [AppointmentStatus::PENDING, AppointmentStatus::CONFIRMED], true)) {
+            if (! in_array($current->status, AppointmentStatus::open(), true)) {
                 throw new BookingUnavailable('A finished or cancelled appointment cannot be rescheduled.');
             }
 
@@ -45,6 +45,10 @@ class AppointmentRescheduleService
 
             if (! $newSlot?->isBookable() || $newSlot->schedule->doctor_id !== $current->doctor_id) {
                 throw new BookingUnavailable('This time slot is not available. Please choose another.');
+            }
+
+            if (auth()->user()->role === Role::PATIENT && $current->patient->isBusyDuring($newSlot, except: $current)) {
+                throw new BookingUnavailable('You already have another visit at this time. Please choose another time.');
             }
 
             $oldSlot = $slots->get($current->time_slot_id);

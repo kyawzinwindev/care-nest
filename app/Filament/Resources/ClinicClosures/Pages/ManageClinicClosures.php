@@ -13,6 +13,8 @@ class ManageClinicClosures extends ManageRecords
 {
     protected static string $resource = ClinicClosureResource::class;
 
+    protected static ?string $title = 'Holidays and leave';
+
     protected function getHeaderActions(): array
     {
         return [

@@ -16,6 +16,7 @@ use App\Enums\TimeSlotStatus;
 use App\Enums\AppointmentStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentMethod;
+use App\Support\DemoMode;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -28,7 +29,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // This is demo data with a well-known password. Use clinic:create-root in production.
-        if (app()->isProduction()) {
+        if (app()->isProduction() && ! DemoMode::active()) {
             throw new \RuntimeException('The demo seeder must not run in production. Use: php artisan clinic:create-root');
         }
 

@@ -2,7 +2,7 @@
 
 @php
     $user = auth()->user();
-    $pageTitle = $title ? "{$title} | CareNest" : 'CareNest | Book clinic appointments online';
+    $pageTitle = $title ? "{$title} - CareNest" : 'CareNest - Book clinic appointments online';
     $navigation = [
         ['Home', url('/'), request()->is('/')],
         ['How it works', url('/').'#how-it-works', false],

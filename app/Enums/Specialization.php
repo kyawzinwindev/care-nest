@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum Specialization: string
+use Filament\Support\Contracts\HasLabel;
+
+enum Specialization: string implements HasLabel
 {
     case CARDIOLOGY = 'cardiology';
     case DERMATOLOGY = 'dermatology';
@@ -25,6 +27,11 @@ enum Specialization: string
             self::GYNECOLOGY => 'Gynecology',
             self::OPHTHALMOLOGY => 'Ophthalmology',
         };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 
     public function icon(): string

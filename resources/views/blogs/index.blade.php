@@ -71,9 +71,9 @@
                             <div class="flex items-center justify-between mt-auto pt-4 border-t border-slate-200">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-lg bg-navy-100 flex items-center justify-center text-navy-800 font-extrabold text-xs">
-                                        {{ substr($blog->user->name, 0, 1) }}
+                                        {{ mb_substr($blog->author_name, 0, 1) }}
                                     </div>
-                                    <span class="text-xs font-semibold text-slate-700">{{ $blog->user->name }}</span>
+                                    <span class="text-xs font-semibold text-slate-700">{{ $blog->author_name }}</span>
                                 </div>
 
                                 <a href="{{ route('blogs.show', $blog->slug) }}" aria-label="Read {{ $blog->title }}" class="inline-flex items-center gap-1 py-1 text-xs font-bold text-navy-700 underline underline-offset-4 hover:text-navy-500 transition-colors group/btn">

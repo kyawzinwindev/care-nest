@@ -13,7 +13,7 @@ class HomeController extends Controller
      */
     public function __invoke(): View
     {
-        $services = Service::whereHas('doctors')->orderBy('id')->get();
+        $services = Service::whereHas('doctors', fn ($query) => $query->practicing())->orderBy('id')->get();
 
         return view('home', [
             'startingPrices' => $services->groupBy(fn (Service $service) => $service->specialization->value)

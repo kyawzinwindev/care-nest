@@ -46,6 +46,16 @@ enum AppointmentStatus: string implements HasColor, HasLabel
     }
 
     /**
+     * Visits still going ahead.
+     *
+     * @return array<int, self>
+     */
+    public static function open(): array
+    {
+        return [self::PENDING, self::CONFIRMED];
+    }
+
+    /**
      * @return array<int, self>
      */
     public function allowedTransitions(): array

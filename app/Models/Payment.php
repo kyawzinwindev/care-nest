@@ -16,6 +16,9 @@ class Payment extends Model
     /** Receipts are financial records, so they never go on the public disk. */
     public const RECEIPT_DISK = 'local';
 
+    /** The largest amount the price and payment columns can hold. */
+    public const MAX_AMOUNT = 999999.99;
+
     protected $fillable = [
         'amount',
         'method',

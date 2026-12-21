@@ -27,6 +27,7 @@ class BlogsTable
                     ->limit(50),
 
                 TextColumn::make('user.name')
+                    ->placeholder('CareNest team')
                     ->label('Author')
                     ->searchable()
                     ->sortable(),

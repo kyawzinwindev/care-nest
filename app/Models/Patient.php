@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AppointmentStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,41 @@ class Patient extends Model
             'height' => 'decimal:2',
             'dob' => 'date'
         ];
+    }
+
+    /**
+     * Believable personal details, the same wherever they are entered.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public static function detailRules(): array
+    {
+        return [
+            'dob' => ['required', 'date', 'after:1900-01-01', 'before:today'],
+            'weight' => ['required', 'numeric', 'min:1', 'max:500'],
+            'height' => ['required', 'numeric', 'min:1', 'max:300'],
+        ];
+    }
+
+    /**
+     * Whether the patient already has another visit that overlaps this time.
+     */
+    public function isBusyDuring(TimeSlot $slot, ?Appointment $except = null): bool
+    {
+        return $this->appointment()
+            ->whereIn('status', AppointmentStatus::open())
+            ->when($except, fn (Builder $query) => $query->whereKeyNot($except->getKey()))
+            ->whereHas('time_slot', fn (Builder $query) => $query
+                ->where('start_time', '<', $slot->end_time)
+                ->where('end_time', '>', $slot->start_time)
+                ->whereHas('schedule', fn (Builder $query) => $query->whereDate('date', $slot->schedule->date)))
+            ->exists();
+    }
+
+    public function hasReachedPendingLimit(): bool
+    {
+        return $this->appointment()->where('status', AppointmentStatus::PENDING)->count()
+            >= config('clinic.booking.max_pending_per_patient');
     }
 
     /**

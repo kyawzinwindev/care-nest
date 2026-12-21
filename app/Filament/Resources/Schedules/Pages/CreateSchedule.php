@@ -4,14 +4,14 @@ namespace App\Filament\Resources\Schedules\Pages;
 
 use App\Enums\Role;
 use App\Filament\Resources\Schedules\ScheduleResource;
-use App\Filament\Resources\Schedules\Concerns\PreventsOverlaps;
+use App\Filament\Resources\Schedules\Concerns\ChecksSchedule;
 use App\Models\Schedule;
 use Filament\Resources\Pages\CreateRecord;
 use Override;
 
 class CreateSchedule extends CreateRecord
 {
-    use PreventsOverlaps;
+    use ChecksSchedule;
 
     protected static string $resource = ScheduleResource::class;
 
@@ -26,7 +26,7 @@ class CreateSchedule extends CreateRecord
             $data['doctor_id'] = $user->doctor->id;
         }
 
-        $this->haltIfOverlapping(new Schedule($data));
+        $this->haltIfUnusable(new Schedule($data));
 
         return $data;
     }

@@ -7,7 +7,7 @@ use App\Models\AuditLog;
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use Illuminate\Support\Facades\Auth;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Services\MedicalRecordPdf;
 
 class MedicalRecordController extends Controller
 {
@@ -33,12 +33,15 @@ class MedicalRecordController extends Controller
         // 4. Load required relationships
         $appointment->load(['doctor.user', 'patient.user', 'service']);
 
+        // Made before the response starts, so a failure cannot end in a broken file.
+        $pdf = app(MedicalRecordPdf::class)->render($appointment);
+
         AuditLog::record('medical_record_downloaded', $appointment);
 
-        // 5. Compile HTML and generate PDF
-        $pdf = Pdf::loadView('medical_record_pdf', compact('appointment'));
-
-        // 6. Download the PDF file
-        return $pdf->download("CareNest_Medical_Record_{$appointment->id}.pdf");
+        return response()->streamDownload(
+            fn () => print($pdf),
+            "CareNest_Medical_Record_{$appointment->id}.pdf",
+            ['Content-Type' => 'application/pdf'],
+        );
     }
 }
