@@ -4,6 +4,14 @@ namespace App\Filament\Resources\Appointments\Tables;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
+use App\Exceptions\BookingUnavailable;
+use App\Models\Appointment;
+use App\Models\Branch;
+use App\Services\AppointmentRescheduleService;
+use App\Services\DoctorAvailability;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use App\Enums\TimeSlotStatus;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -24,15 +32,20 @@ class AppointmentsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['patient.user', 'time_slot.schedule.branch']))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make("id", 'desc')->label("ID"),
-                TextColumn::make("patient.user.name")
+                TextColumn::make("patient.display_name")
                     ->label("Patient"),
                 TextColumn::make("doctor.user.name")
                     ->label("Doctor"),
                 TextColumn::make("time_slot.schedule.date")
                     ->label("Schedule Date"),
+                TextColumn::make('time_slot.schedule.branch.name')
+                    ->label('Branch')
+                    ->placeholder('None')
+                    ->visible(fn () => Branch::exists()),
                 TextColumn::make("service.name")
                     ->label("Service"),
                 TextColumn::make("time_slot.start_time")->label("Start Time"),
@@ -78,13 +91,43 @@ class AppointmentsTable
                         )
                     )
                     ->getOptionLabelFromRecordUsing(
-                        fn($record) => $record->user->name
+                        fn ($record) => $record->display_name
                     )
                     ->searchable()
                     ->preload(),
             ])
             ->actions([
                 EditAction::make(),
+                Action::make('reschedule')
+                    ->icon('heroicon-o-calendar')
+                    ->visible(fn (Appointment $record): bool => in_array($record->status, [AppointmentStatus::PENDING, AppointmentStatus::CONFIRMED])
+                        && auth()->user()->can('reschedule', $record))
+                    ->schema([
+                        Select::make('date')
+                            ->options(fn (Appointment $record) => app(DoctorAvailability::class)
+                                ->dates($record->doctor_id)
+                                ->mapWithKeys(fn ($date) => [$date->format('Y-m-d') => $date->format('D, M d, Y')]))
+                            ->live()
+                            ->afterStateUpdated(fn (Set $set) => $set('time_slot_id', null))
+                            ->required(),
+                        Select::make('time_slot_id')
+                            ->label('Time')
+                            ->options(fn (Get $get, Appointment $record) => $get('date')
+                                ? app(DoctorAvailability::class)
+                                    ->slots($record->doctor_id, $get('date'))
+                                    ->filter(fn ($slot) => $slot->isBookable())
+                                    ->mapWithKeys(fn ($slot) => [$slot->id => substr($slot->start_time, 0, 5)])
+                                : [])
+                            ->required(),
+                    ])
+                    ->action(function (Appointment $record, array $data) {
+                        try {
+                            app(AppointmentRescheduleService::class)->reschedule($record, (int) $data['time_slot_id']);
+                            Notification::make()->title('Appointment rescheduled')->success()->send();
+                        } catch (BookingUnavailable $e) {
+                            Notification::make()->title('Not rescheduled')->body($e->getMessage())->danger()->send();
+                        }
+                    }),
                 Action::make('cancel')
                     ->label('Cancel')
                     ->color('danger')

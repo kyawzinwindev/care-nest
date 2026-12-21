@@ -13,6 +13,12 @@
             </a>
         </div>
 
+        @unless (auth()->user()->hasVerifiedEmail())
+            <a href="{{ route('verification.notice') }}" class="block mb-6 p-4 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-2xl text-sm font-medium">
+                Please confirm your email address to download medical records.
+            </a>
+        @endunless
+
         <!-- Session Message Displays -->
         @if (session()->has('message'))
             <div class="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-2xl text-sm font-medium">
@@ -69,14 +75,21 @@
                             <span class="text-xs text-slate-500 block">Scheduled Date</span>
                             <span class="font-bold text-white block text-sm">{{ Carbon\Carbon::parse($appointment->time_slot->schedule->date)->format('M d, Y') }}</span>
                             <span class="text-xs text-cyan-400 block mt-0.5">{{ $appointment->time_slot->start_time }} - {{ $appointment->time_slot->end_time }}</span>
+                            @if ($appointment->time_slot->schedule->branch)
+                                <span class="text-xs text-slate-400 block mt-0.5">{{ $appointment->time_slot->schedule->branch->label }}</span>
+                            @endif
                         </div>
 
                         <!-- Actions -->
                         <div class="w-full md:w-auto flex justify-end shrink-0">
                             @if ($appointment->status === App\Enums\AppointmentStatus::PENDING || $appointment->status === App\Enums\AppointmentStatus::CONFIRMED)
-                                @if ($problem = $appointment->patientCancellationProblem())
+                                @if ($problem = $appointment->patientChangeProblem())
                                 <span class="text-xs text-slate-500 max-w-[220px]">{{ $problem }}</span>
                                 @else
+                                <a href="{{ route('appointments.reschedule', $appointment) }}"
+                                    class="text-xs font-semibold text-cyan-400 hover:bg-cyan-500/10 px-3.5 py-2 mr-2 rounded-xl border border-cyan-500/20 transition-all text-center">
+                                    Reschedule
+                                </a>
                                 <button wire:click="cancelAppointment({{ $appointment->id }})"
                                     wire:confirm="Are you sure you want to cancel this appointment?"
                                     class="text-xs font-semibold text-rose-400 hover:text-rose-350 hover:bg-rose-500/10 px-3.5 py-2 rounded-xl border border-rose-500/20 hover:border-rose-500/30 transition-all w-full md:w-auto text-center">

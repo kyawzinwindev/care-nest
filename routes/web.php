@@ -7,7 +7,10 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\BookingWizard\BookingWizard;
 use App\Livewire\PatientAppointments;
+use App\Livewire\RescheduleAppointment;
 use App\Livewire\UserProfile;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -19,7 +22,8 @@ Route::middleware(['patient.only'])->group(function () {
     Route::get('/appointments', PatientAppointments::class)->name('appointments')->middleware('auth');
     Route::get('/appointments/{appointment}/medical-record', [App\Http\Controllers\MedicalRecordController::class, 'download'])
         ->name('appointments.medical-record')
-        ->middleware('auth');
+        ->middleware(['auth', 'verified']);
+    Route::get('/appointments/{appointment}/reschedule', RescheduleAppointment::class)->name('appointments.reschedule')->middleware('auth');
     Route::get('/profile', UserProfile::class)->name('profile')->middleware('auth');
     Route::get('/blogs', [App\Http\Controllers\BlogController::class, 'index'])->name('blogs.index');
     Route::get('/blogs/{slug}', [App\Http\Controllers\BlogController::class, 'show'])->name('blogs.show');
@@ -55,6 +59,24 @@ Route::middleware(['auth', 'patient.only'])->group(function () {
             'message' => 'Notification marked as read.'
         ]);
     });
+});
+
+Route::middleware('auth')->group(function () {
+    Route::view('/verify-email', 'verify-email')->name('verification.notice');
+
+    Route::get('/verify-email/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect('/appointments')->with('message', 'Your email is confirmed.');
+    })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+
+    Route::post('/verify-email', function (Request $request) {
+        if (! $request->user()->hasVerifiedEmail()) {
+            $request->user()->sendEmailVerificationNotification();
+        }
+
+        return back()->with('status', 'A new link has been sent.');
+    })->middleware('throttle:3,1')->name('verification.send');
 });
 
 Route::get('/payments/{payment}/receipt', PaymentReceiptController::class)

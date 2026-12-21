@@ -25,13 +25,15 @@ class PaymentsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with('appointment.patient.user'))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('id')
                     ->label('ID'),
-                TextColumn::make('appointment.patient.user.name')
+                TextColumn::make('appointment.patient.display_name')
                     ->label('Patient')
-                    ->searchable(),
+                    ->searchable(query: fn ($query, string $search) => $query
+                        ->whereHas('appointment.patient', fn ($query) => $query->matching($search))),
 
                 TextColumn::make('amount')
                     ->money('THB'),

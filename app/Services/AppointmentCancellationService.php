@@ -31,7 +31,7 @@ class AppointmentCancellationService
             throw new \Illuminate\Auth\Access\AuthorizationException('This action is unauthorized.');
         }
 
-        if (auth()->user()?->role === Role::PATIENT && $problem = $appointment->patientCancellationProblem()) {
+        if (auth()->user()?->role === Role::PATIENT && $problem = $appointment->patientChangeProblem()) {
             throw new \InvalidArgumentException($problem);
         }
 

@@ -2,6 +2,10 @@
 
 return [
 
+    // Printed at the top of medical records.
+    'name' => env('CLINIC_NAME', 'CareNest Medical Clinic'),
+    'contact' => env('CLINIC_CONTACT', '123 Health Avenue, Silom, Bangkok 10500 | Tel: +66 2 123 4567 | info@carenest.com'),
+
     /*
     | Schedules store the clinic's local wall-clock date and time. This timezone decides
     | whether a slot has started, what "today" is, and how staff see timestamps.
@@ -22,6 +26,9 @@ return [
         'account_number' => env('CLINIC_BANK_ACCOUNT_NUMBER'),
         'promptpay_id' => env('CLINIC_PROMPTPAY_ID'),
     ],
+
+    // Force every staff member to set up an authenticator app. When off, it is optional.
+    'require_staff_mfa' => (bool) env('CLINIC_REQUIRE_STAFF_MFA', false),
 
     'booking' => [
         // Unreviewed bookings one patient may hold at a time.

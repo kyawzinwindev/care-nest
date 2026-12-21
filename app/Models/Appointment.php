@@ -62,16 +62,16 @@ class Appointment extends Model
     }
 
     /**
-     * Why the patient cannot cancel this online, or null when they can.
+     * Why the patient cannot cancel or reschedule this online, or null when they can.
      */
-    public function patientCancellationProblem(): ?string
+    public function patientChangeProblem(): ?string
     {
         $startsAt = $this->time_slot->startsAt();
         $notice = config('clinic.booking.cancellation_notice_hours');
 
         return match (true) {
-            $startsAt->isPast() => 'This appointment has already started, so it can no longer be cancelled.',
-            $this->status === AppointmentStatus::CONFIRMED && now()->addHours($notice)->isAfter($startsAt) => "Confirmed appointments need {$notice} hours' notice to cancel online. Please contact the clinic.",
+            $startsAt->isPast() => 'This appointment has already started, so it can no longer be changed.',
+            $this->status === AppointmentStatus::CONFIRMED && now()->addHours($notice)->isAfter($startsAt) => "Confirmed appointments need {$notice} hours' notice to change online. Please contact the clinic.",
             default => null,
         };
     }

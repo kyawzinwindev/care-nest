@@ -31,7 +31,7 @@ class PatientAppointments extends Component
         }
 
         return Appointment::where('patient_id', $patient->id)
-            ->with(['doctor.user', 'service', 'time_slot.schedule'])
+            ->with(['doctor.user', 'service', 'time_slot.schedule.branch'])
             ->orderBy('id', 'desc')
             ->get();
     }

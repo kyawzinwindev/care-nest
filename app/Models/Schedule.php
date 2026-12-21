@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TimeSlotStatus;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,7 @@ class Schedule extends Model
 {
     protected $fillable = [
         'doctor_id',
+        'branch_id',
         'date',
         'start_time',
         'end_time',
@@ -66,6 +68,11 @@ class Schedule extends Model
         ];
     }
 
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class);
@@ -74,6 +81,25 @@ class Schedule extends Model
     public function time_slots(): HasMany
     {
         return $this->hasMany(TimeSlot::class);
+    }
+
+    /**
+     * Leave out schedules on a clinic holiday or during the doctor's leave.
+     */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereNotExists(fn ($closures) => $closures
+            ->from('clinic_closures')
+            ->whereColumn('starts_on', '<=', 'schedules.date')
+            ->whereColumn('ends_on', '>=', 'schedules.date')
+            ->where(fn ($who) => $who
+                ->whereNull('clinic_closures.doctor_id')
+                ->orWhereColumn('clinic_closures.doctor_id', 'schedules.doctor_id')));
+    }
+
+    public function isClosed(): bool
+    {
+        return self::open()->whereKey($this->getKey())->doesntExist();
     }
 
     /**

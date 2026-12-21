@@ -12,6 +12,11 @@ class AppointmentConfirmationNotifier
     {
         $user = $appointment->patient->user;
 
+        // Walk-in patients have no account to notify.
+        if (! $user) {
+            return;
+        }
+
         $user->notifications()->create([
             'appointment_id' => $appointment->id,
             'title' => 'Appointment Confirmed',

@@ -9,6 +9,7 @@ use App\Models\Patient;
 use App\Models\Payment;
 use App\Enums\TimeSlotStatus;
 use App\Enums\AppointmentStatus;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\FileUpload;
@@ -29,15 +30,21 @@ class AppointmentForm
                     ->relationship(
                         'patient',
                         'id',
-                        modifyQueryUsing: fn($query) => $query->whereHas(
-                            'user',
-                            fn($q) => $q->where('role', Role::PATIENT)
-                        )->with('user')
+                        modifyQueryUsing: fn ($query) => $query->with('user')
                     )
-                    ->getOptionLabelFromRecordUsing(
-                        fn($record) => $record->user->name
-                    )
-                    ->getSearchResultsUsing(fn (string $search) => self::searchByUser(Patient::class, $search))
+                    ->getOptionLabelFromRecordUsing(fn (Patient $record) => self::patientLabel($record))
+                    ->getSearchResultsUsing(fn (string $search) => Patient::with('user')
+                        ->matching($search)
+                        ->limit(50)
+                        ->get()
+                        ->mapWithKeys(fn (Patient $patient) => [$patient->id => self::patientLabel($patient)])
+                        ->all())
+                    ->createOptionForm([
+                        TextInput::make('name')->required()->maxLength(255),
+                        TextInput::make('phone')->tel()->required()->maxLength(30),
+                        DatePicker::make('dob')->label('Date of birth')->before('today')->required(),
+                    ])
+                    ->createOptionModalHeading('New walk-in patient (no account)')
                     ->searchable()
                     ->preload()
                     ->required()
@@ -54,7 +61,7 @@ class AppointmentForm
                     ->getOptionLabelFromRecordUsing(
                         fn($record) => $record->user->name
                     )
-                    ->getSearchResultsUsing(fn (string $search) => self::searchByUser(Doctor::class, $search))
+                    ->getSearchResultsUsing(fn (string $search) => self::searchDoctors($search))
                     ->searchable()
                     ->preload()
                     ->required()
@@ -111,12 +118,14 @@ class AppointmentForm
                         return \App\Models\Schedule::query()
                             ->where('doctor_id', $doctorId)
                             ->when(! $record, fn ($query) => $query
+                                ->open()
                                 ->whereDate('date', '>=', now(config('clinic.timezone'))->toDateString()))
                             ->orderBy('date')
                             ->orderBy('start_time')
+                            ->with('branch')
                             ->get()
                             ->mapWithKeys(fn ($schedule) => [
-                                $schedule->id => $schedule->date->format('D, M d, Y').' ('.substr($schedule->start_time, 0, 5).' - '.substr($schedule->end_time, 0, 5).')',
+                                $schedule->id => ($schedule->branch ? $schedule->branch->name.': ' : '').$schedule->date->format('D, M d, Y').' ('.substr($schedule->start_time, 0, 5).' - '.substr($schedule->end_time, 0, 5).')',
                             ]);
                     })
                     ->required()
@@ -240,22 +249,25 @@ class AppointmentForm
             ]);
     }
 
+    private static function patientLabel(Patient $patient): string
+    {
+        $contact = $patient->user?->email ?? $patient->phone;
+
+        return $contact ? "{$patient->display_name} ({$contact})" : $patient->display_name;
+    }
+
     /**
-     * Patients and doctors keep their name and email on the related user.
-     *
-     * @param  class-string<Patient|Doctor>  $model
      * @return array<int, string>
      */
-    private static function searchByUser(string $model, string $search): array
+    private static function searchDoctors(string $search): array
     {
-        return $model::query()
-            ->with('user')
+        return Doctor::with('user')
             ->whereHas('user', fn ($query) => $query
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%"))
             ->limit(50)
             ->get()
-            ->mapWithKeys(fn ($record) => [$record->id => "{$record->user->name} ({$record->user->email})"])
+            ->pluck('user.name', 'id')
             ->all();
     }
 }
