@@ -53,9 +53,9 @@ class AppointmentRescheduledNotification extends Notification implements ShouldQ
             'appointment_id' => $this->appointment->id,
             'title' => 'Appointment Rescheduled',
             'message' => sprintf(
-                'Your appointment for %s with Dr. %s has moved from %s to %s.',
+                'Your appointment for %s with %s has moved from %s to %s.',
                 $this->appointment->service->name,
-                $this->appointment->doctor->user->name,
+                $this->appointment->doctor->display_name,
                 $this->previousTime,
                 $this->appointment->time_slot->startsAt()->format('M d, Y \a\t H:i'),
             ),

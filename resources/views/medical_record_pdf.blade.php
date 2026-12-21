@@ -110,7 +110,7 @@
         </tr>
         <tr>
             <td class="meta-label">Attending Doctor</td>
-            <td class="meta-value">Dr. {{ $appointment->doctor->user->name }}</td>
+            <td class="meta-value">{{ $appointment->doctor->display_name }}</td>
             <td class="meta-label">Service / Treatment</td>
             <td class="meta-value">{{ $appointment->service->name }}</td>
         </tr>
@@ -138,7 +138,7 @@
                         Authorized By:
                     </div>
                     <div style="font-weight: bold; color: #0f172a;">
-                        Dr. {{ $appointment->doctor->user->name }}
+                        {{ $appointment->doctor->display_name }}
                     </div>
                     <div style="font-size: 11px; color: #64748b; margin-top: 2px;">
                         Attending Medical Practitioner
@@ -151,7 +151,7 @@
     <div class="footer">
         This document is an official medical record generated electronically by the CareNest Clinic System.
         <br>
-        &copy; {{ date('Y') }} CareNest Clinic. All rights reserved.
+        &copy; {{ date('Y') }} {{ config('clinic.name') }}. All rights reserved.
     </div>
 
 </body>

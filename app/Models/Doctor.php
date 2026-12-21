@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Specialization;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -17,6 +18,16 @@ class Doctor extends Model
         return [
             'specialization' => Specialization::class
         ];
+    }
+
+    /**
+     * The name with exactly one title, whether or not staff typed "Dr." in the account name.
+     */
+    protected function displayName(): Attribute
+    {
+        return Attribute::get(fn () => preg_match('/^dr\b/i', $this->user->name)
+            ? $this->user->name
+            : 'Dr. '.$this->user->name);
     }
 
     public function user(): BelongsTo

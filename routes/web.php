@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PaymentReceiptController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -15,9 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['patient.only'])->group(function () {
-    Route::get('/', function () {
-        return view('home');
-    });
+    Route::get('/', HomeController::class);
     Route::get('/booking', BookingWizard::class)->name('booking');
     Route::get('/appointments', PatientAppointments::class)->name('appointments')->middleware('auth');
     Route::get('/appointments/{appointment}/medical-record', [App\Http\Controllers\MedicalRecordController::class, 'download'])

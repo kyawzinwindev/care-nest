@@ -57,9 +57,19 @@ class Register extends Component
         return $this->redirect('/');
     }
 
+    /**
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'dob' => 'date of birth',
+        ];
+    }
+
     public function render()
     {
         return view('livewire.auth.register')
-            ->layout('components.layouts.app');
+            ->layout('components.layouts.app', ['title' => 'Create your account']);
     }
 }

@@ -71,6 +71,6 @@ class RescheduleAppointment extends Component
     public function render()
     {
         return view('livewire.reschedule-appointment')
-            ->layout('components.layouts.app');
+            ->layout('components.layouts.app', ['title' => 'Reschedule appointment']);
     }
 }

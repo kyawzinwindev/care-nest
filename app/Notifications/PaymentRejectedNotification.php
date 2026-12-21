@@ -38,14 +38,14 @@ class PaymentRejectedNotification extends Notification implements ShouldQueueAft
     public function toCustomDatabase(object $notifiable): array
     {
         $date = \Carbon\Carbon::parse($this->appointment->time_slot->schedule->date)->format('M d, Y');
-        $time = $this->appointment->time_slot->start_time;
+        $time = substr($this->appointment->time_slot->start_time, 0, 5);
 
         return [
             'appointment_id' => $this->appointment->id,
             'title' => 'Payment Rejected',
             'message' => sprintf(
-                'Your payment for the appointment with Dr. %s on %s at %s was rejected. You need to re-book your appointment slot.',
-                $this->appointment->doctor->user->name,
+                'Your payment for the appointment with %s on %s at %s was rejected. You need to re-book your appointment slot.',
+                $this->appointment->doctor->display_name,
                 $date,
                 $time
             ),

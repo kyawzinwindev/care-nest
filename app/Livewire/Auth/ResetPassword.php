@@ -60,6 +60,6 @@ class ResetPassword extends Component
     public function render()
     {
         return view('livewire.auth.reset-password')
-            ->layout('components.layouts.app');
+            ->layout('components.layouts.app', ['title' => 'Choose a new password']);
     }
 }

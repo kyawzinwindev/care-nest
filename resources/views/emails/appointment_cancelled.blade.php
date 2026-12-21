@@ -6,9 +6,9 @@ Dear {{ $appointment->patient->display_name }},
 We are writing to confirm that your appointment at CareNest has been cancelled. Below are the details of the cancelled appointment:
 
 - **Service / Treatment**: {{ $appointment->service->name }}
-- **Consulting Doctor**: Dr. {{ $appointment->doctor->user->name }}
+- **Consulting Doctor**: {{ $appointment->doctor->display_name }}
 - **Date**: {{ \Carbon\Carbon::parse($appointment->time_slot->schedule->date)->format('M d, Y') }}
-- **Time**: {{ $appointment->time_slot->start_time }} - {{ $appointment->time_slot->end_time }}
+- **Time**: {{ $appointment->time_slot->time_range }}
 @if ($appointment->time_slot->schedule->branch)
 - **Branch**: {{ $appointment->time_slot->schedule->branch->label }}
 @endif

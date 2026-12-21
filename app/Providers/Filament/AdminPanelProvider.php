@@ -29,6 +29,10 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->brandName('CareNest')
+            ->brandLogo(fn (): \Illuminate\Contracts\View\View => view('filament.brand'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(fn (): string => asset('favicon.svg'))
             ->login()
             ->passwordReset()
             ->profile()
@@ -37,8 +41,12 @@ class AdminPanelProvider extends PanelProvider
                 isRequired: fn (): bool => config('clinic.require_staff_mfa'),
             )
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Cyan,
             ])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): \Illuminate\Contracts\View\View => view('components.brand.head'),
+            )
             ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                 fn (): \Illuminate\Contracts\View\View => view('filament.components.user-manual-button'),

@@ -21,9 +21,9 @@ class AppointmentConfirmationNotifier
             'appointment_id' => $appointment->id,
             'title' => 'Appointment Confirmed',
             'message' => sprintf(
-                'Your appointment for %s with Dr. %s on %s is confirmed.',
+                'Your appointment for %s with %s on %s is confirmed.',
                 $appointment->service->name,
-                $appointment->doctor->user->name,
+                $appointment->doctor->display_name,
                 $appointment->time_slot->startsAt()->format('M d, Y \a\t H:i'),
             ),
             'is_read' => false,

@@ -6,15 +6,15 @@ Dear {{ $appointment->patient->display_name }},
 We are pleased to inform you that your appointment at CareNest has been confirmed. Below are the appointment details:
 
 - **Service / Treatment**: {{ $appointment->service->name }}
-- **Consulting Doctor**: Dr. {{ $appointment->doctor->user->name }}
+- **Consulting Doctor**: {{ $appointment->doctor->display_name }}
 - **Date**: {{ \Carbon\Carbon::parse($appointment->time_slot->schedule->date)->format('M d, Y') }}
-- **Time**: {{ $appointment->time_slot->start_time }} - {{ $appointment->time_slot->end_time }}
+- **Time**: {{ $appointment->time_slot->time_range }}
 @if ($appointment->time_slot->schedule->branch)
 - **Branch**: {{ $appointment->time_slot->schedule->branch->label }}
 @endif
 - **Status**: Confirmed
 
-If you need to reschedule or cancel your appointment, please contact the clinic at least 24 hours in advance.
+To reschedule or cancel, open [My appointments]({{ route('appointments') }}) at least {{ config('clinic.booking.cancellation_notice_hours') }} hours before your visit.
 
 Thanks,  
 {{ config('app.name') }} Team

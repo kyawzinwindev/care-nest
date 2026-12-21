@@ -6,6 +6,42 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Outfit', var(--font-sans);
+}
+
+@layer base {
+    :root {
+        color-scheme: dark;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-cyan-300);
+        outline-offset: 2px;
+    }
+
+    /* Headings receive focus from script only, to announce a new step. */
+    [tabindex='-1']:focus {
+        outline: none;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
