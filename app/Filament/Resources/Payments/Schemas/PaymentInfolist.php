@@ -25,7 +25,7 @@ class PaymentInfolist
                     ->badge()
                     ->formatStateUsing(fn (PaymentStatus $state) => $state->label())
                     ->color(fn (PaymentStatus $state) => $state->color()),
-                TextEntry::make('paid_at')->dateTime(timezone: config('clinic.timezone')),
+                TextEntry::make('paid_at')->label('Approved')->placeholder('Not yet')->dateTime(timezone: config('clinic.timezone')),
                 ImageEntry::make('screenshot')
                     ->label('Receipt')
                     ->state(fn (Payment $record) => $record->receiptUrl())

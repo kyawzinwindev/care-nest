@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Schedules;
 
+use UnitEnum;
 use App\Enums\Role;
 use App\Filament\Resources\Schedules\Pages\CreateSchedule;
 use App\Filament\Resources\Schedules\Pages\EditSchedule;
@@ -25,10 +26,12 @@ class ScheduleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::CalendarDays;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Daily work';
+
     #[Override]
     public static function getNavigationSort(): ?int
     {
-        return 4;
+        return 3;
     }
 
     #[Override]

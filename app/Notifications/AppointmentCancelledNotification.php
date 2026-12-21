@@ -51,15 +51,15 @@ class AppointmentCancelledNotification extends Notification implements ShouldQue
     public function toCustomDatabase(object $notifiable): array
     {
         $date = \Carbon\Carbon::parse($this->appointment->time_slot->schedule->date)->format('M d, Y');
-        $time = $this->appointment->time_slot->start_time;
+        $time = substr($this->appointment->time_slot->start_time, 0, 5);
 
         return [
             'appointment_id' => $this->appointment->id,
             'title' => 'Appointment Cancelled',
             'message' => sprintf(
-                'Your appointment for %s with Dr. %s on %s at %s has been cancelled. If you have any questions, please contact our clinic support.',
+                'Your appointment for %s with %s on %s at %s has been cancelled. If you have any questions, please contact our clinic support.',
                 $this->appointment->service->name,
-                $this->appointment->doctor->user->name,
+                $this->appointment->doctor->display_name,
                 $date,
                 $time
             ),

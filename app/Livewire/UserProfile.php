@@ -82,7 +82,7 @@ class UserProfile extends Component
             ]);
         }
 
-        session()->flash('profile_success', 'Profile metrics updated successfully.');
+        session()->flash('profile_success', 'Your details have been saved.');
     }
 
     public function updatePassword()
@@ -113,9 +113,22 @@ class UserProfile extends Component
         session()->flash('password_success', 'Password updated successfully.');
     }
 
+    /**
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'dob' => 'date of birth',
+            'currentPassword' => 'current password',
+            'newPassword' => 'new password',
+            'confirmNewPassword' => 'password confirmation',
+        ];
+    }
+
     public function render()
     {
         return view('livewire.user-profile')
-            ->layout('components.layouts.app');
+            ->layout('components.layouts.app', ['title' => 'Profile and security']);
     }
 }

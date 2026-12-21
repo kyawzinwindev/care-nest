@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Schedules\Tables;
 
+use App\Enums\TimeSlotStatus;
+use App\Models\Schedule;
 use App\Models\Branch;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -20,19 +22,23 @@ class SchedulesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->defaultSort('id', 'desc')
+            ->modifyQueryUsing(fn ($query) => $query
+                ->with(['doctor.user', 'branch'])
+                ->withCount(['time_slots', 'time_slots as free_slots_count' => fn ($query) => $query->where('status', TimeSlotStatus::AVAILABLE)]))
+            ->defaultSort('date', 'desc')
             ->columns([
-                TextColumn::make("id")->label("ID"),
-                TextColumn::make("doctor.user.name"),
+                TextColumn::make('doctor.display_name')->label('Doctor')->weight('semibold'),
                 TextColumn::make('branch.name')
                     ->placeholder('None')
                     ->visible(fn () => Branch::exists()),
-                TextColumn::make("date")->date(),
-                TextColumn::make("start_time")->label("Start Time"),
-                TextColumn::make("end_time")->label("End Time"),
-                TextColumn::make("slot_duration_minutes")
-                    ->label("Duration"),
-                TextColumn::make("created_at")->dateTime(timezone: config('clinic.timezone'))
+                TextColumn::make('date')->date('D, M j, Y')->sortable(),
+                TextColumn::make('start_time')
+                    ->label('Hours')
+                    ->formatStateUsing(fn (Schedule $record) => substr($record->start_time, 0, 5).' - '.substr($record->end_time, 0, 5)),
+                TextColumn::make('slot_duration_minutes')->label('Visit length')->suffix(' min'),
+                TextColumn::make('free_slots_count')
+                    ->label('Free times')
+                    ->formatStateUsing(fn (Schedule $record) => "{$record->free_slots_count} of {$record->time_slots_count}"),
             ])
             ->filters([
                 SelectFilter::make("doctor")

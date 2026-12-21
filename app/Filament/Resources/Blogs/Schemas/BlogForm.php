@@ -22,6 +22,7 @@ class BlogForm
                     ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state))),
 
                 TextInput::make('slug')
+                    ->helperText('The end of the article address. Changing it breaks existing links.')
                     ->required()
                     ->unique(ignoreRecord: true),
 

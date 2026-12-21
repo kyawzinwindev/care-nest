@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Appointments\Schemas;
 
+use Filament\Infolists\Components\TextEntry;
+use App\Models\Appointment;
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
 use App\Models\Doctor;
@@ -26,153 +28,180 @@ class AppointmentForm
     {
         return $schema
             ->components([
-                Select::make('patient_id')
-                    ->relationship(
-                        'patient',
-                        'id',
-                        modifyQueryUsing: fn ($query) => $query->with('user')
-                    )
-                    ->getOptionLabelFromRecordUsing(fn (Patient $record) => self::patientLabel($record))
-                    ->getSearchResultsUsing(fn (string $search) => Patient::with('user')
-                        ->matching($search)
-                        ->limit(50)
-                        ->get()
-                        ->mapWithKeys(fn (Patient $patient) => [$patient->id => self::patientLabel($patient)])
-                        ->all())
-                    ->createOptionForm([
-                        TextInput::make('name')->required()->maxLength(255),
-                        TextInput::make('phone')->tel()->required()->maxLength(30),
-                        DatePicker::make('dob')->label('Date of birth')->before('today')->required(),
-                    ])
-                    ->createOptionModalHeading('New walk-in patient (no account)')
-                    ->searchable()
-                    ->preload()
-                    ->required()
-                    ->disabled(fn ($record) => $record !== null),
-                Select::make('doctor_id')
-                    ->relationship(
-                        'doctor',
-                        'id',
-                        modifyQueryUsing: fn($query) => $query->whereHas(
-                            'user',
-                            fn($q) => $q->where('role', Role::DOCTOR)
-                        )->with('user')
-                    )
-                    ->getOptionLabelFromRecordUsing(
-                        fn($record) => $record->user->name
-                    )
-                    ->getSearchResultsUsing(fn (string $search) => self::searchDoctors($search))
-                    ->searchable()
-                    ->preload()
-                    ->required()
-                    ->live()
-                    ->default(fn() => auth()->user()?->role === Role::DOCTOR ? auth()->user()?->doctor?->id : null)
-                    ->disabled(fn ($record) => $record !== null)
-                    ->dehydrated(fn ($component) => ! $component->isDisabled())
-                    ->afterStateUpdated(fn(Set $set) => [
-                        $set('service_id', null),
-                        $set('schedule_id', null),
-                        $set('time_slot_id', null),
-                    ]),
-                Select::make('service_id')
-                    ->label("Available Services")
-                    ->options(function (Get $get) {
-
-                        $doctorId = $get('doctor_id');
-
-                        if (!$doctorId) {
-                            return [];
-                        }
-
-                        return \App\Models\Service::query()
-                            ->whereHas(
-                                'doctors',
-                                fn($q) =>
-                                $q->where('doctors.id', $doctorId)
+                Section::make('Visit')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->visible(fn ($record) => $record === null)
+                    ->schema([
+                        Select::make('patient_id')
+                            ->relationship(
+                                'patient',
+                                'id',
+                                modifyQueryUsing: fn ($query) => $query->with('user')
                             )
-                            ->pluck('name', 'id');
-                    })
-                    ->searchable()
-                    ->preload()
-                    ->required()
-                    ->live()
-                    ->afterStateUpdated(function (Set $set, $state) {
-                        if ($state) {
-                            $service = \App\Models\Service::find($state);
-                            $set('payment_amount', $service?->price);
-                        } else {
-                            $set('payment_amount', null);
-                        }
-                    })
-                    ->disabled(fn ($record) => $record !== null),
-                Select::make('schedule_id')
-                    ->label("Available Schedules")
-                    ->options(function (Get $get, $record) {
+                            ->getOptionLabelFromRecordUsing(fn (Patient $record) => self::patientLabel($record))
+                            ->getSearchResultsUsing(fn (string $search) => Patient::with('user')
+                                ->matching($search)
+                                ->limit(50)
+                                ->get()
+                                ->mapWithKeys(fn (Patient $patient) => [$patient->id => self::patientLabel($patient)])
+                                ->all())
+                            ->createOptionForm([
+                                TextInput::make('name')->required()->maxLength(255),
+                                TextInput::make('phone')->tel()->required()->maxLength(30),
+                                DatePicker::make('dob')->label('Date of birth')->before('today')->required(),
+                            ])
+                            ->createOptionModalHeading('New walk-in patient (no account)')
+                            ->searchable()
+                            ->preload()
+                            ->required()
+                            ->helperText('Not listed? Use the plus button to add a walk-in patient.'),
+                        Select::make('doctor_id')
+                            ->relationship(
+                                'doctor',
+                                'id',
+                                modifyQueryUsing: fn($query) => $query->whereHas(
+                                    'user',
+                                    fn($q) => $q->where('role', Role::DOCTOR)
+                                )->with('user')
+                            )
+                            ->getOptionLabelFromRecordUsing(
+                                fn($record) => $record->user->name
+                            )
+                            ->getSearchResultsUsing(fn (string $search) => self::searchDoctors($search))
+                            ->searchable()
+                            ->preload()
+                            ->required()
+                            ->live()
+                            ->default(fn() => auth()->user()?->role === Role::DOCTOR ? auth()->user()?->doctor?->id : null)
+                            ->afterStateUpdated(fn(Set $set) => [
+                                $set('service_id', null),
+                                $set('schedule_id', null),
+                                $set('time_slot_id', null),
+                            ]),
+                        Select::make('service_id')
+                            ->label('Treatment')
+                            ->options(function (Get $get) {
 
-                        $doctorId = $get('doctor_id');
+                                $doctorId = $get('doctor_id');
 
-                        if (!$doctorId) {
-                            return [];
-                        }
+                                if (!$doctorId) {
+                                    return [];
+                                }
 
-                        return \App\Models\Schedule::query()
-                            ->where('doctor_id', $doctorId)
-                            ->when(! $record, fn ($query) => $query
-                                ->open()
-                                ->whereDate('date', '>=', now(config('clinic.timezone'))->toDateString()))
-                            ->orderBy('date')
-                            ->orderBy('start_time')
-                            ->with('branch')
-                            ->get()
-                            ->mapWithKeys(fn ($schedule) => [
-                                $schedule->id => ($schedule->branch ? $schedule->branch->name.': ' : '').$schedule->date->format('D, M d, Y').' ('.substr($schedule->start_time, 0, 5).' - '.substr($schedule->end_time, 0, 5).')',
-                            ]);
-                    })
-                    ->required()
-                    ->live()
-                    ->afterStateHydrated(function (Set $set, $record) {
-                        if ($record && $record->time_slot) {
-                            $set('schedule_id', $record->time_slot->schedule_id);
-                        }
-                    })
-                    ->afterStateUpdated(
-                        fn(Set $set) =>
-                        $set('time_slot_id', null)
-                    )
-                    ->disabled(fn ($record) => $record !== null),
-                Select::make('time_slot_id')
-                    ->label("Available Time Slots")
-                    ->options(function (Get $get, $record) {
+                                return \App\Models\Service::query()
+                                    ->whereHas(
+                                        'doctors',
+                                        fn($q) =>
+                                        $q->where('doctors.id', $doctorId)
+                                    )
+                                    ->pluck('name', 'id');
+                            })
+                            ->searchable()
+                            ->preload()
+                            ->required()
+                            ->live()
+                            ->afterStateUpdated(function (Set $set, $state) {
+                                if ($state) {
+                                    $service = \App\Models\Service::find($state);
+                                    $set('payment_amount', $service?->price);
+                                } else {
+                                    $set('payment_amount', null);
+                                }
+                            })
+                            ->helperText('Choose a doctor first. Only treatments they offer are listed.')
+                            ->disabled(fn (Get $get) => blank($get('doctor_id'))),
+                        Select::make('schedule_id')
+                            ->label('Date')
+                            ->options(function (Get $get, $record) {
 
-                        $scheduleId = $get('schedule_id');
+                                $doctorId = $get('doctor_id');
 
-                        if (!$scheduleId) {
-                            return [];
-                        }
+                                if (!$doctorId) {
+                                    return [];
+                                }
 
-                        $query = \App\Models\TimeSlot::query()
-                            ->where('schedule_id', $scheduleId);
+                                return \App\Models\Schedule::query()
+                                    ->where('doctor_id', $doctorId)
+                                    ->when(! $record, fn ($query) => $query
+                                        ->open()
+                                        ->whereDate('date', '>=', now(config('clinic.timezone'))->toDateString()))
+                                    ->orderBy('date')
+                                    ->orderBy('start_time')
+                                    ->with('branch')
+                                    ->get()
+                                    ->mapWithKeys(fn ($schedule) => [
+                                        $schedule->id => ($schedule->branch ? $schedule->branch->name.': ' : '').$schedule->date->format('D, M d, Y').' ('.substr($schedule->start_time, 0, 5).' - '.substr($schedule->end_time, 0, 5).')',
+                                    ]);
+                            })
+                            ->required()
+                            ->live()
+                            ->afterStateHydrated(function (Set $set, $record) {
+                                if ($record && $record->time_slot) {
+                                    $set('schedule_id', $record->time_slot->schedule_id);
+                                }
+                            })
+                            ->afterStateUpdated(
+                                fn(Set $set) =>
+                                $set('time_slot_id', null)
+                            )
+                            ->helperText('Holidays and leave are left out.')
+                            ->disabled(fn (Get $get) => blank($get('doctor_id'))),
+                        Select::make('time_slot_id')
+                            ->label('Time')
+                            ->options(function (Get $get, $record) {
 
-                        if ($record) {
-                            $query->where(function ($q) use ($record) {
-                                $q->where('status', TimeSlotStatus::AVAILABLE)
-                                  ->orWhere('id', $record->time_slot_id);
-                            });
-                        } else {
-                            $query->where('status', TimeSlotStatus::AVAILABLE);
-                        }
+                                $scheduleId = $get('schedule_id');
 
-                        return $query->get()
-                            ->mapWithKeys(fn($slot) => [
-                                $slot->id =>
-                                $slot->start_time . ' - ' . $slot->end_time
-                            ]);
-                    })
-                    ->searchable()
-                    ->required()
-                    ->disabled(fn ($record) => $record !== null),
-                Section::make('Payment Information')
-                    ->description('Provide payment details for this appointment.')
+                                if (!$scheduleId) {
+                                    return [];
+                                }
+
+                                $query = \App\Models\TimeSlot::query()
+                                    ->where('schedule_id', $scheduleId);
+
+                                if ($record) {
+                                    $query->where(function ($q) use ($record) {
+                                        $q->where('status', TimeSlotStatus::AVAILABLE)
+                                          ->orWhere('id', $record->time_slot_id);
+                                    });
+                                } else {
+                                    $query->where('status', TimeSlotStatus::AVAILABLE);
+                                }
+
+                                return $query->get()
+                                    ->mapWithKeys(fn($slot) => [
+                                        $slot->id =>
+                                        $slot->time_range
+                                    ]);
+                            })
+                            ->searchable()
+                            ->required()
+                            ->helperText('Only free times are listed.')
+                            ->disabled(fn (Get $get) => blank($get('schedule_id'))),
+                    ]),
+
+                Section::make('Visit')
+                    ->description('To change the date or time, use Reschedule in the appointments list.')
+                    ->columns(3)
+                    ->columnSpanFull()
+                    ->visible(fn ($record) => $record !== null)
+                    ->schema([
+                        TextEntry::make('visit_patient')->label('Patient')->state(fn (Appointment $record) => self::patientLabel($record->patient)),
+                        TextEntry::make('visit_doctor')->label('Doctor')->state(fn (Appointment $record) => $record->doctor->display_name),
+                        TextEntry::make('visit_treatment')->label('Treatment')->state(fn (Appointment $record) => $record->service->name),
+                        TextEntry::make('visit_time')->label('When')->state(fn (Appointment $record) => $record->time_slot->schedule->date->format('D, M d, Y').', '.$record->time_slot->time_range),
+                        TextEntry::make('visit_branch')->label('Branch')->state(fn (Appointment $record) => $record->time_slot->schedule->branch?->name)->placeholder('None'),
+                        TextEntry::make('visit_payment')->label('Payment')->badge()
+                            ->state(fn (Appointment $record) => $record->payment?->status->label())
+                            ->color(fn (Appointment $record) => $record->payment?->status->color())
+                            ->placeholder('None'),
+                    ]),
+
+                Section::make('Payment')
+                    ->description('Saving records the payment as received and confirms the visit.')
+                    ->columns(2)
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('payment_method')
                             ->label('Payment Method')
@@ -184,9 +213,12 @@ class AppointmentForm
                             ->numeric()
                             ->minValue(0)
                             ->prefix('THB')
+                            ->helperText('Filled in from the treatment price.')
                             ->required(),
                         FileUpload::make('payment_screenshot')
-                            ->label('Payslip Upload (Screenshot)')
+                            ->label('Receipt')
+                            ->helperText('Not needed for cash.')
+                            ->columnSpanFull()
                             ->image()
                             ->disk(Payment::RECEIPT_DISK)
                             ->directory('payments')
@@ -195,6 +227,7 @@ class AppointmentForm
                     ])
                     ->visible(fn ($livewire) => $livewire instanceof \Filament\Resources\Pages\CreateRecord),
                 Section::make('Consultation & Prescription')
+                    ->columnSpanFull()
                     ->description('Record clinical findings, prescriptions, and manage appointment completion.')
                     ->schema([
                         Textarea::make('prescription')
@@ -215,6 +248,7 @@ class AppointmentForm
                             ->dehydrated(fn ($component) => ! $component->isDisabled()),
                         Select::make('status')
                             ->label('Appointment Status')
+                            ->helperText('A visit can be confirmed once its payment is approved. Finished and cancelled are final.')
                             ->options(fn ($record) => $record
                                 ? collect([$record->status, ...$record->status->allowedTransitions()])
                                     ->mapWithKeys(fn (AppointmentStatus $status) => [$status->value => $status->label()])

@@ -98,7 +98,8 @@ class OperationsTest extends TestCase
     {
         $patient = $this->createPatient();
         $patient->update(['name' => 'Somchai Test', 'email' => 'somchai@example.com']);
-        $this->createPatient();
+        // A fixed name, because random ones such as "Chaim" can match the search.
+        $this->createPatient()->update(['name' => 'Other Patient', 'email' => 'other@example.com']);
 
         $field = Livewire::actingAs($this->createStaff(Role::ADMIN))->test(CreateAppointment::class)
             ->instance()->form->getFlatFields(withHidden: true)['patient_id'];

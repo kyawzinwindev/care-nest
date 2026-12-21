@@ -2,6 +2,10 @@
 
 namespace App\Filament\Resources\ClinicClosures;
 
+use UnitEnum;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Callout;
+use App\Filament\Resources\Appointments\AppointmentResource;
 use App\Filament\Resources\ClinicClosures\Pages\ManageClinicClosures;
 use App\Models\ClinicClosure;
 use App\Models\Doctor;
@@ -27,19 +31,27 @@ class ClinicClosureResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::NoSymbol;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Daily work';
+
     protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
+            Callout::make(fn (Get $get) => self::affectedCount($get).' appointment(s) are already booked on these days')
+                ->description('Saving does not change them. You will need to reschedule or cancel each one.')
+                ->warning()
+                ->columnSpanFull()
+                ->visible(fn (Get $get) => self::affectedCount($get) > 0),
             Select::make('doctor_id')
+                ->live()
                 ->label('Who is away')
                 ->options(fn () => Doctor::with('user')->get()->pluck('user.name', 'id'))
                 ->placeholder('Everyone (clinic closed)')
                 ->searchable(),
             TextInput::make('reason')->maxLength(255),
-            DatePicker::make('starts_on')->label('First day')->required(),
-            DatePicker::make('ends_on')->label('Last day')->afterOrEqual('starts_on')->required(),
+            DatePicker::make('starts_on')->live()->label('First day')->required(),
+            DatePicker::make('ends_on')->live()->label('Last day')->afterOrEqual('starts_on')->required(),
         ]);
     }
 
@@ -57,12 +69,37 @@ class ClinicClosureResource extends Resource
                     ->label('Appointments to move')
                     ->state(fn (ClinicClosure $record) => $record->affectedAppointments()->count())
                     ->badge()
-                    ->color(fn (int $state) => $state > 0 ? 'warning' : 'gray'),
+                    ->color(fn (int $state) => $state > 0 ? 'warning' : 'gray')
+                    ->url(fn (ClinicClosure $record, int $state) => $state > 0 ? self::affectedUrl($record) : null),
             ])
             ->recordActions([
                 EditAction::make()->after(fn (ClinicClosure $record) => ManageClinicClosures::warnAboutAppointments($record)),
                 DeleteAction::make(),
             ]);
+    }
+
+    /**
+     * How many open appointments the dates in the form would affect.
+     */
+    private static function affectedCount(Get $get): int
+    {
+        if (blank($get('starts_on')) || blank($get('ends_on'))) {
+            return 0;
+        }
+
+        return (new ClinicClosure([
+            'doctor_id' => $get('doctor_id') ?: null,
+            'starts_on' => $get('starts_on'),
+            'ends_on' => $get('ends_on'),
+        ]))->affectedAppointments()->count();
+    }
+
+    public static function affectedUrl(ClinicClosure $closure): string
+    {
+        return AppointmentResource::getUrl('index', ['filters' => array_filter([
+            'visit' => ['from' => $closure->starts_on->format('Y-m-d'), 'until' => $closure->ends_on->format('Y-m-d')],
+            'doctor' => $closure->doctor_id ? ['value' => $closure->doctor_id] : null,
+        ])]);
     }
 
     public static function getPages(): array

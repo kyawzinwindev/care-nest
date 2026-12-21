@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\TimeSlotStatus;
 use App\Models\Schedule;
 use App\Models\TimeSlot;
 use Carbon\Carbon;
@@ -23,6 +24,25 @@ class DoctorAvailability
             ->pluck('date')
             ->unique()
             ->values();
+    }
+
+    /**
+     * The first time a patient could book, or null when nothing is free.
+     */
+    public function nextSlot(int $doctorId): ?TimeSlot
+    {
+        return TimeSlot::where('time_slots.status', TimeSlotStatus::AVAILABLE)
+            ->whereHas('schedule', fn ($query) => $query
+                ->open()
+                ->where('doctor_id', $doctorId)
+                ->where('date', '>=', now(config('clinic.timezone'))->format('Y-m-d')))
+            ->with('schedule')
+            ->join('schedules', 'schedules.id', '=', 'time_slots.schedule_id')
+            ->orderBy('schedules.date')
+            ->orderBy('time_slots.start_time')
+            ->select('time_slots.*')
+            ->lazy(50)
+            ->first(fn (TimeSlot $slot) => $slot->startsAt()->isFuture());
     }
 
     /**

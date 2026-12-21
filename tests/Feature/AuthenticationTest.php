@@ -28,6 +28,14 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Booking is closed, sign-in included, until a payment method exists.
+        config(['clinic.payment.promptpay_id' => '0801234567']);
+    }
+
     public function test_repeated_failures_lock_out_even_the_right_password(): void
     {
         $user = User::factory()->create(['role' => Role::PATIENT]);
@@ -73,7 +81,7 @@ class AuthenticationTest extends TestCase
             ->call('goToStep', 5)
             ->assertSet('step', 4)
             ->assertSet('loginPassword', '')
-            ->assertSee('Patient Details');
+            ->assertRedirect('/booking');
 
         $this->assertAuthenticatedAs($user);
     }

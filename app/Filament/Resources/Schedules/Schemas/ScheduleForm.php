@@ -47,6 +47,7 @@ class ScheduleForm
                     ->visible(fn () => Branch::where('is_active', true)->exists()),
 
                 DatePicker::make('date')
+                    ->helperText('A schedule can be edited until its first booking.')
                     ->required(),
 
                 TimePicker::make('start_time')
@@ -65,6 +66,7 @@ class ScheduleForm
                     ->maxValue(240)
                     ->default(30)
                     ->suffix('minutes')
+                    ->helperText('The hours are divided into visits of this length.')
                     ->required(),
             ]);
     }

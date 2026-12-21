@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Services\Tables;
 
+use App\Models\Service;
 use App\Enums\Specialization;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -21,20 +22,17 @@ class ServicesTable
         return $table
             ->defaultSort('id', 'desc')
             ->columns([
-                TextColumn::make("id")
-                    ->label("ID"),
+                TextColumn::make('id')->label('ID')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make("name")
-                    ->searchable(),
-                TextColumn::make("description")
-                    ->limit(50)
-                    ->tooltip(fn($state): string => $state)
-                    ->searchable(),
-                TextColumn::make("price"),
+                    ->description(fn (Service $record) => str($record->description)->limit(60))
+                    ->wrap()
+                    ->searchable(['name', 'description']),
+                TextColumn::make('price')->money('THB')->sortable(),
                 TextColumn::make("specialization")
                     ->label("Specialization")
                     ->formatStateUsing(fn($state) => $state?->label() ?? '')
                     ->searchable(),
-                TextColumn::make("created_at")->dateTime(timezone: config('clinic.timezone'))
+                TextColumn::make("created_at")->dateTime(timezone: config('clinic.timezone'))->label('Added')->toggleable(isToggledHiddenByDefault: true)
             ])
             ->filters([
                 SelectFilter::make('specialization')
@@ -56,7 +54,7 @@ class ServicesTable
 
                             Notification::make()
                                 ->title('Cannot delete service')
-                                ->body('There have appointments on this service. Please delete them first!')
+                                ->body('It has appointments, so it must be kept for their records.')
                                 ->danger()
                                 ->send();
                         }

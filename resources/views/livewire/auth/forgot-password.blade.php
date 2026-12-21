@@ -1,25 +1,8 @@
-<div class="relative min-h-[75vh] flex items-center justify-center px-4 py-12">
-    <div class="w-full max-w-md bg-slate-900/40 backdrop-blur-md border border-slate-800/80 p-8 rounded-3xl shadow-2xl">
-        <div class="text-center mb-8">
-            <h2 class="text-3xl font-extrabold text-white tracking-tight font-['Outfit']">Forgot Password</h2>
-            <p class="text-sm text-slate-400 mt-2 font-light">Enter your email and we will send you a reset link</p>
-        </div>
+<x-ui.auth-card title="Forgot your password?" subtitle="Enter your email and we will send you a reset link">
+    <form wire:submit="sendLink" class="space-y-6">
+        <x-ui.field label="Email address" name="email" type="email" autocomplete="username" required />
+        <x-ui.button type="submit" loading="sendLink" loading-text="Sending..." class="w-full">Send reset link</x-ui.button>
+    </form>
 
-        @if (session('status'))
-            <div class="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-2xl text-sm">{{ session('status') }}</div>
-        @endif
-
-        <form wire:submit.prevent="sendLink" class="space-y-6">
-            <div>
-                <label for="email" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Email Address</label>
-                <input wire:model="email" type="email" id="email" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500/60 transition-colors" required>
-                @error('email') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
-            </div>
-            <button type="submit" wire:loading.attr="disabled" class="w-full py-3.5 px-4 font-bold rounded-xl text-slate-900 bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 transition-all">Send Reset Link</button>
-        </form>
-
-        <div class="mt-8 text-center text-sm text-slate-500">
-            <a href="{{ route('login') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors">Back to sign in</a>
-        </div>
-    </div>
-</div>
+    <p class="mt-8 text-center text-sm"><a href="{{ route('login') }}" class="text-navy-700 underline underline-offset-4 hover:text-navy-500 font-semibold">Back to sign in</a></p>
+</x-ui.auth-card>

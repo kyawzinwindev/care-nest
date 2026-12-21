@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Support\DemoMode;
+
 enum PaymentMethod: string
 {
     case CARD = 'card';
@@ -26,6 +28,10 @@ enum PaymentMethod: string
      */
     public static function onlineOptions(): array
     {
+        if (DemoMode::active()) {
+            return [self::QR->value => 'PromptPay QR (demo)'];
+        }
+
         return collect([
             self::QR->value => config('clinic.payment.promptpay_id'),
             self::BANK_TRANSFER->value => config('clinic.payment.account_number'),

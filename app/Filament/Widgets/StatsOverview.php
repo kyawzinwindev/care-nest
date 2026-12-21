@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Appointments\AppointmentResource;
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Enums\TimeSlotStatus;
@@ -19,6 +20,9 @@ class StatsOverview extends BaseWidget
     protected function getStats(): array
     {
         $user = auth()->user();
+        $today = now(config('clinic.timezone'))->toDateString();
+        $todayUrl = AppointmentResource::getUrl('index', ['filters' => ['visit' => ['from' => $today, 'until' => $today]]]);
+        $pendingUrl = AppointmentResource::getUrl('index', ['filters' => ['status' => ['value' => AppointmentStatus::PENDING->value]]]);
 
         if ($user->role === Role::DOCTOR) {
             $doctorId = $user->doctor?->id;
@@ -37,10 +41,12 @@ class StatsOverview extends BaseWidget
 
             return [
                 Stat::make("My Today's Appointments", $todayAppointments)
+                    ->url($todayUrl)
                     ->description('Scheduled for today')
                     ->descriptionIcon('heroicon-m-calendar')
                     ->color('success'),
                 Stat::make("My Pending Appointments", $pendingAppointments)
+                    ->url($pendingUrl)
                     ->description('Awaiting confirmation')
                     ->descriptionIcon('heroicon-m-clock')
                     ->color('warning'),
@@ -58,10 +64,12 @@ class StatsOverview extends BaseWidget
 
         return [
             Stat::make("Today's Appointments", $todayAppointments)
+                ->url($todayUrl)
                 ->description('Total scheduled for today')
                 ->descriptionIcon('heroicon-m-calendar')
                 ->color('success'),
             Stat::make("Pending Appointments", $pendingAppointments)
+                ->url($pendingUrl)
                 ->description('Awaiting review')
                 ->descriptionIcon('heroicon-m-clock')
                 ->color('warning'),

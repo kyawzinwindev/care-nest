@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Branches;
 
+use UnitEnum;
 use App\Filament\Resources\Branches\Pages\ManageBranches;
 use App\Models\Branch;
 use BackedEnum;
@@ -22,7 +23,9 @@ class BranchResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::BuildingOffice2;
 
-    protected static ?int $navigationSort = 7;
+    protected static string|UnitEnum|null $navigationGroup = 'Clinic setup';
+
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

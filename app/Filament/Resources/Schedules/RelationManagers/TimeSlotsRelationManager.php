@@ -45,14 +45,11 @@ class TimeSlotsRelationManager extends RelationManager
             ->recordTitleAttribute('start_time')
             ->columns([
                 TextColumn::make('start_time')
-                    ->time()
+                    ->time('H:i')
                     ->sortable(),
                 TextColumn::make('end_time')
-                    ->time()
+                    ->time('H:i')
                     ->sortable(),
-                TextColumn::make('status')
-                    ->badge()
-                    ->searchable(),
                 TextColumn::make('created_at')
                     ->dateTime(timezone: config('clinic.timezone'))
                     ->sortable()

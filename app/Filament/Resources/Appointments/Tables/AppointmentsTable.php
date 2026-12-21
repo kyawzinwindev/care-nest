@@ -2,6 +2,12 @@
 
 namespace App\Filament\Resources\Appointments\Tables;
 
+use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Filters\Filter;
+use Filament\Forms\Components\DatePicker;
+use Filament\Actions\ActionGroup;
+use App\Models\TimeSlot;
+use App\Filament\Resources\Appointments\AppointmentResource;
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Exceptions\BookingUnavailable;
@@ -32,35 +38,63 @@ class AppointmentsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['patient.user', 'time_slot.schedule.branch']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['patient.user', 'doctor.user', 'service', 'time_slot.schedule.branch']))
             ->defaultSort('id', 'desc')
+            ->searchPlaceholder('Patient, phone, doctor or treatment')
+            ->recordUrl(fn (Appointment $record): string => AppointmentResource::getUrl('edit', ['record' => $record]))
             ->columns([
-                TextColumn::make("id", 'desc')->label("ID"),
-                TextColumn::make("patient.display_name")
-                    ->label("Patient"),
-                TextColumn::make("doctor.user.name")
-                    ->label("Doctor"),
-                TextColumn::make("time_slot.schedule.date")
-                    ->label("Schedule Date"),
+                TextColumn::make('id')
+                    ->label('ID')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('patient.display_name')
+                    ->label('Patient')
+                    ->weight('semibold')
+                    ->searchable(query: fn (Builder $query, string $search) => $query
+                        ->whereHas('patient', fn ($query) => $query->matching($search))),
+                TextColumn::make('time_slot.schedule.date')
+                    ->label('Visit')
+                    ->date('D, M j, Y')
+                    ->description(fn (Appointment $record) => $record->time_slot->time_range)
+                    ->sortable(query: fn (Builder $query, string $direction) => $query->orderBy(
+                        TimeSlot::query()
+                            ->join('schedules', 'schedules.id', '=', 'time_slots.schedule_id')
+                            ->whereColumn('time_slots.id', 'appointments.time_slot_id')
+                            ->select('schedules.date'),
+                        $direction,
+                    )),
+                TextColumn::make('service.name')
+                    ->label('Treatment')
+                    ->limit(32)
+                    ->tooltip(fn (Appointment $record) => $record->service->name)
+                    ->description(fn (Appointment $record) => $record->doctor->display_name)
+                    ->searchable(query: fn (Builder $query, string $search) => $query
+                        ->whereHas('service', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('doctor.user', fn ($query) => $query->where('name', 'like', "%{$search}%"))),
                 TextColumn::make('time_slot.schedule.branch.name')
                     ->label('Branch')
                     ->placeholder('None')
                     ->visible(fn () => Branch::exists()),
-                TextColumn::make("service.name")
-                    ->label("Service"),
-                TextColumn::make("time_slot.start_time")->label("Start Time"),
-                TextColumn::make("time_slot.end_time")->label("End Time"),
-
-                TextColumn::make('status')
-                    ->badge()
-                    ->color(fn (AppointmentStatus $state): string => match ($state) {
-                        AppointmentStatus::PENDING => 'warning',
-                        AppointmentStatus::CONFIRMED => 'info',
-                        AppointmentStatus::CANCELLED => 'danger',
-                        AppointmentStatus::FINISHED => 'success',
-                    }),
+                TextColumn::make('status')->badge(),
             ])
             ->filters([
+                SelectFilter::make('status')
+                    ->options(AppointmentStatus::class),
+
+                Filter::make('visit')
+                    ->schema([
+                        DatePicker::make('from')->label('Visits from'),
+                        DatePicker::make('until')->label('Visits until'),
+                    ])
+                    ->query(fn (Builder $query, array $data) => $query
+                        ->when($data['from'] ?? null, fn ($query, $date) => $query
+                            ->whereHas('time_slot.schedule', fn ($query) => $query->whereDate('date', '>=', $date)))
+                        ->when($data['until'] ?? null, fn ($query, $date) => $query
+                            ->whereHas('time_slot.schedule', fn ($query) => $query->whereDate('date', '<=', $date))))
+                    ->indicateUsing(fn (array $data): array => array_filter([
+                        filled($data['from'] ?? null) ? "Visits from {$data['from']}" : null,
+                        filled($data['until'] ?? null) ? "Visits until {$data['until']}" : null,
+                    ])),
+
                 TrashedFilter::make()
                     ->label('Archived records')
                     ->visible(fn () => auth()->user()->isRoot()),
@@ -97,6 +131,7 @@ class AppointmentsTable
                     ->preload(),
             ])
             ->actions([
+                ActionGroup::make([
                 EditAction::make(),
                 Action::make('reschedule')
                     ->icon('heroicon-o-calendar')
@@ -158,6 +193,7 @@ class AppointmentsTable
                     ->label('Archive')
                     ->modalDescription('The record is hidden, not erased, and can be restored.'),
                 RestoreAction::make(),
+                ])->label('Actions'),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

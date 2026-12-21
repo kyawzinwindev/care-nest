@@ -17,11 +17,15 @@ class ServiceForm
             ->components([
                 TextInput::make('name')->required(),
                 Textarea::make('description')
-                    ->rows(10)
+                    ->rows(4)
+                    ->helperText('Shown to patients when they choose a treatment.')
                     ->cols(20)
                     ->required(),
                 TextInput::make('price')
                     ->numeric()
+                    ->minValue(0)
+                    ->prefix('THB')
+                    ->helperText('Patients pay this amount. Existing bookings keep their price.')
                     ->required(),
                 Select::make('specialization')
                     ->options(Specialization::class)

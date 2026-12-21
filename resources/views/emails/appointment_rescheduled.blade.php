@@ -6,7 +6,7 @@ Dear {{ $appointment->patient->display_name }},
 Your appointment at CareNest has a new time:
 
 - **Service / Treatment**: {{ $appointment->service->name }}
-- **Consulting Doctor**: Dr. {{ $appointment->doctor->user->name }}
+- **Consulting Doctor**: {{ $appointment->doctor->display_name }}
 - **New time**: {{ $appointment->time_slot->startsAt()->format('M d, Y \a\t H:i') }}
 - **Previous time**: {{ $previousTime }}
 @if ($appointment->time_slot->schedule->branch)

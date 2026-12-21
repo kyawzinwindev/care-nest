@@ -18,7 +18,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\PaymentMethod;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
@@ -53,61 +53,61 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'General Consultation',
                 'description' => 'Routine general medical checkup, history taking, and prescription guidance.',
-                'price' => 40.00,
+                'price' => 800.00,
                 'specialization' => Specialization::GENERAL_MEDICINE,
             ],
             [
                 'name' => 'Comprehensive Annual Checkup',
                 'description' => 'Thorough medical assessment, vital signs screening, and blood report analysis.',
-                'price' => 120.00,
+                'price' => 3500.00,
                 'specialization' => Specialization::GENERAL_MEDICINE,
             ],
             [
                 'name' => 'Electrocardiogram (ECG) Evaluation',
                 'description' => 'Advanced heart activity monitoring and specialized cardiological feedback.',
-                'price' => 150.00,
+                'price' => 1800.00,
                 'specialization' => Specialization::CARDIOLOGY,
             ],
             [
                 'name' => 'Pediatric Well-Child Exam',
                 'description' => 'Physical growth assessment, milestones tracking, and general health review for children.',
-                'price' => 75.00,
+                'price' => 1200.00,
                 'specialization' => Specialization::PEDIATRICS,
             ],
             [
                 'name' => 'Acne & Skin Lesion Consultation',
                 'description' => 'Specialized dermatology consultation focusing on skincare, acne treatment, and diagnostic patches.',
-                'price' => 90.00,
+                'price' => 1500.00,
                 'specialization' => Specialization::DERMATOLOGY,
             ],
             [
                 'name' => 'Neurological Reflex & EEG Review',
                 'description' => 'Comprehensive assessment of neurological systems, sensory testing, and electroencephalogram readings.',
-                'price' => 250.00,
+                'price' => 4500.00,
                 'specialization' => Specialization::NEUROLOGY,
             ],
             [
                 'name' => 'Joint Pain & Orthopedic Exam',
                 'description' => 'Evaluation of muscle pain, bone fractures, joints alignment, and physical mobility tests.',
-                'price' => 110.00,
+                'price' => 1500.00,
                 'specialization' => Specialization::ORTHOPEDICS,
             ],
             [
                 'name' => 'Routine Eye & Vision Test',
                 'description' => 'Ophthalmological screening including visual acuity tests and eyeglasses check.',
-                'price' => 60.00,
+                'price' => 900.00,
                 'specialization' => Specialization::OPHTHALMOLOGY,
             ],
             [
                 'name' => 'Prenatal Wellness Consultation',
                 'description' => 'Clinical gynecological checkup monitoring pregnancy progression, ultrasound readings, and fetal vitals.',
-                'price' => 130.00,
+                'price' => 2200.00,
                 'specialization' => Specialization::GYNECOLOGY,
             ],
             [
                 'name' => 'Pediatric Vaccination Consultation',
                 'description' => 'Consultation mapping child immunizations and minor health follow-ups.',
-                'price' => 50.00,
+                'price' => 900.00,
                 'specialization' => Specialization::PEDIATRICS,
             ],
         ];
@@ -120,7 +120,7 @@ class DatabaseSeeder extends Seeder
         // 4. Create 10 Doctors and Link to matching Services
         $doctorsData = [
             ['name' => 'Dr. Jane Smith', 'email' => 'doctor.smith@carenest.com', 'spec' => Specialization::CARDIOLOGY],
-            ['name' => 'Dr. John Doe', 'email' => 'doctor.doe@carenest.com', 'spec' => Specialization::PEDIATRICS],
+            ['name' => 'Dr. Daniel Reed', 'email' => 'doctor.reed@carenest.com', 'spec' => Specialization::PEDIATRICS],
             ['name' => 'Dr. Alice Johnson', 'email' => 'doctor.johnson@carenest.com', 'spec' => Specialization::DERMATOLOGY],
             ['name' => 'Dr. Sarah Brown', 'email' => 'doctor.brown@carenest.com', 'spec' => Specialization::GENERAL_MEDICINE],
             ['name' => 'Dr. Robert Davis', 'email' => 'doctor.davis@carenest.com', 'spec' => Specialization::NEUROLOGY],
@@ -185,107 +185,90 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 6. Create 15 Schedules (Time slots generated automatically)
-        $schedulesData = [
-            // Today Schedules
-            ['doc' => 0, 'date' => now()->format('Y-m-d'), 'start' => '09:00:00', 'end' => '12:00:00'], // Smith (Cardiology)
-            ['doc' => 1, 'date' => now()->format('Y-m-d'), 'start' => '13:00:00', 'end' => '16:00:00'], // Doe (Pediatrics)
-            ['doc' => 2, 'date' => now()->format('Y-m-d'), 'start' => '10:00:00', 'end' => '13:00:00'], // Johnson (Dermatology)
-            ['doc' => 3, 'date' => now()->format('Y-m-d'), 'start' => '09:00:00', 'end' => '12:00:00'], // Brown (Gen Med)
-            ['doc' => 4, 'date' => now()->format('Y-m-d'), 'start' => '14:00:00', 'end' => '17:00:00'], // Davis (Neurology)
-            
-            // Tomorrow Schedules
-            ['doc' => 1, 'date' => now()->addDay()->format('Y-m-d'), 'start' => '09:00:00', 'end' => '12:00:00'], // Doe
-            ['doc' => 5, 'date' => now()->addDay()->format('Y-m-d'), 'start' => '09:00:00', 'end' => '12:00:00'], // Wilson (Orthopedics)
-            ['doc' => 6, 'date' => now()->addDay()->format('Y-m-d'), 'start' => '10:00:00', 'end' => '13:00:00'], // Taylor (Gynecology)
-            ['doc' => 7, 'date' => now()->addDay()->format('Y-m-d'), 'start' => '14:00:00', 'end' => '17:00:00'], // Thomas (Ophthalmology)
-            ['doc' => 8, 'date' => now()->addDay()->format('Y-m-d'), 'start' => '09:00:00', 'end' => '12:00:00'], // White (Gen Med)
-            
-            // Day After Tomorrow Schedules
-            ['doc' => 0, 'date' => now()->addDays(2)->format('Y-m-d'), 'start' => '09:00:00', 'end' => '12:00:00'], // Smith
-            ['doc' => 2, 'date' => now()->addDays(2)->format('Y-m-d'), 'start' => '13:00:00', 'end' => '16:00:00'], // Johnson
-            ['doc' => 9, 'date' => now()->addDays(2)->format('Y-m-d'), 'start' => '10:00:00', 'end' => '13:00:00'], // Martin (Pediatrics)
-            ['doc' => 3, 'date' => now()->addDays(2)->format('Y-m-d'), 'start' => '09:00:00', 'end' => '12:00:00'], // Brown
-            ['doc' => 4, 'date' => now()->addDays(2)->format('Y-m-d'), 'start' => '14:00:00', 'end' => '17:00:00'], // Davis
-        ];
+        // Everyone's address is confirmed, so reviewers can open medical records.
+        User::query()->update(['email_verified_at' => now()]);
 
+        // 6. Each doctor works about half the weekdays, from last week until five weeks ahead.
+        $today = now(config('clinic.timezone'))->startOfDay();
         $schedules = [];
-        foreach ($schedulesData as $sch) {
-            $schedules[] = Schedule::create([
-                'doctor_id' => $doctors[$sch['doc']]->id,
-                'date' => $sch['date'],
-                'start_time' => $sch['start'],
-                'end_time' => $sch['end'],
-                'slot_duration_minutes' => 30,
-            ]);
-        }
 
-        // We mark some random slots as UNAVAILABLE to simulate real clinical schedules
-        foreach ($schedules as $s) {
-            $randomSlot = $s->time_slots()->skip(2)->first();
-            if ($randomSlot) {
-                $randomSlot->update(['status' => TimeSlotStatus::UNAVAILABLE]);
+        foreach ($doctors as $index => $doctor) {
+            for ($day = -7; $day <= 35; $day++) {
+                $date = $today->copy()->addDays($day);
+
+                // The first two doctors always work today, so the dashboard has something to show.
+                $worksToday = $day === 0 && $index < 2;
+
+                if (! $worksToday && ($date->isWeekend() || ($date->dayOfYear + $index) % 2 === 0)) {
+                    continue;
+                }
+
+                $schedules[$index][] = Schedule::create([
+                    'doctor_id' => $doctor->id,
+                    'date' => $date->format('Y-m-d'),
+                    'start_time' => $index % 2 ? '13:00:00' : '09:00:00',
+                    'end_time' => $index % 2 ? '16:00:00' : '12:00:00',
+                    'slot_duration_minutes' => 30,
+                ]);
             }
         }
 
-        // 7. Create at least 12 Appointments & 12 Payment records (Online Prepayment Only)
-        // Appointment mapping structure: [patient_index, doctor_index, service_index, schedule_index, slot_offset, status, payment_method, payment_status, screenshot, prescription]
-        $appointmentsMapping = [
-            // 1. Finished appointment with prescription
-            [0, 3, 0, 3, 0, AppointmentStatus::FINISHED, PaymentMethod::CARD, PaymentStatus::PAID, null, 'Patient presented with mild fever. Advised bed rest and Paracetamol 500mg.'], 
-            // 2. Online paid
-            [1, 0, 2, 0, 0, AppointmentStatus::CONFIRMED, PaymentMethod::CARD, PaymentStatus::PAID, null, null],
-            // 3. Online pending QR (pending verification)
-            [2, 2, 4, 2, 0, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, 'payments/mock_qr_1.png', null],
-            // 4. Online failed card (cancelled)
-            [3, 1, 3, 1, 0, AppointmentStatus::CANCELLED, PaymentMethod::CARD, PaymentStatus::FAILED, null, null],
-            // 5. Online pending QR (pending verification)
-            [4, 4, 5, 4, 0, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, 'payments/mock_qr_2.png', null],
-            // 6. Finished appointment with prescription
-            [5, 5, 6, 6, 1, AppointmentStatus::FINISHED, PaymentMethod::CARD, PaymentStatus::PAID, 'payments/mock_card_1.png', 'Follow-up for heart rate monitoring. Readings are stable. Continue current medication.'],
-            // 7. Online pending QR (pending verification)
-            [6, 6, 8, 7, 0, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, 'payments/mock_qr_3.png', null],
-            // 8. Online pending QR (pending verification)
-            [7, 7, 7, 8, 1, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, 'payments/mock_qr_6.png', null],
-            // 9. Online paid card
-            [8, 8, 1, 9, 0, AppointmentStatus::CONFIRMED, PaymentMethod::CARD, PaymentStatus::PAID, 'payments/mock_card_2.png', null],
-            // 10. Online pending QR (pending verification)
-            [9, 9, 9, 12, 0, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, 'payments/mock_qr_4.png', null],
-            // 11. Online paid card
-            [10, 0, 2, 10, 1, AppointmentStatus::CONFIRMED, PaymentMethod::CARD, PaymentStatus::PAID, null, null],
-            // 12. Online pending QR (pending verification)
-            [11, 2, 4, 11, 1, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, 'payments/mock_qr_5.png', null],
+        // One visit time per schedule is blocked, as on a normal day.
+        foreach (collect($schedules)->flatten() as $schedule) {
+            $schedule->time_slots()->orderBy('start_time')->skip(2)->first()?->update(['status' => TimeSlotStatus::UNAVAILABLE]);
+        }
+
+        // 7. [patient, doctor, when, nth working day, nth time, status, method, payment status, notes]
+        $appointments = [
+            [0, 3, 'past', 0, 0, AppointmentStatus::FINISHED, PaymentMethod::BANK_TRANSFER, PaymentStatus::PAID, 'Mild fever for two days. Rest and drink plenty of water. Paracetamol 500 mg every 6 hours if needed, up to 4 times a day.'],
+            [5, 5, 'past', 0, 1, AppointmentStatus::FINISHED, PaymentMethod::CASH, PaymentStatus::PAID, 'Right knee pain after running. No swelling. Avoid running for two weeks and start the stretching plan given today.'],
+            [11, 1, 'today', 0, 5, AppointmentStatus::CONFIRMED, PaymentMethod::QR, PaymentStatus::PAID, null],
+            [7, 0, 'today', 0, 4, AppointmentStatus::CONFIRMED, PaymentMethod::BANK_TRANSFER, PaymentStatus::PAID, null],
+            [0, 0, 'future', 1, 0, AppointmentStatus::CONFIRMED, PaymentMethod::QR, PaymentStatus::PAID, null],
+            [1, 0, 'future', 0, 3, AppointmentStatus::CONFIRMED, PaymentMethod::QR, PaymentStatus::PAID, null],
+            [8, 8, 'future', 0, 0, AppointmentStatus::CONFIRMED, PaymentMethod::BANK_TRANSFER, PaymentStatus::PAID, null],
+            [10, 2, 'future', 1, 1, AppointmentStatus::CONFIRMED, PaymentMethod::QR, PaymentStatus::PAID, null],
+            [0, 7, 'future', 2, 1, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, null],
+            [2, 2, 'future', 0, 0, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, null],
+            [4, 4, 'future', 0, 1, AppointmentStatus::PENDING, PaymentMethod::BANK_TRANSFER, PaymentStatus::PENDING, null],
+            [6, 6, 'future', 1, 0, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, null],
+            [9, 9, 'future', 1, 3, AppointmentStatus::PENDING, PaymentMethod::QR, PaymentStatus::PENDING, null],
+            [3, 1, 'future', 0, 0, AppointmentStatus::CANCELLED, PaymentMethod::QR, PaymentStatus::REFUND_DUE, null],
         ];
 
-        foreach ($appointmentsMapping as $map) {
-            $patient = $patients[$map[0]];
-            $doctor = $doctors[$map[1]];
-            $service = $services[$map[2]];
-            $schedule = $schedules[$map[3]];
-            $slot = $schedule->time_slots()->skip($map[4])->first();
+        foreach ($appointments as [$patient, $doctor, $when, $dayNumber, $slotNumber, $status, $method, $paymentStatus, $notes]) {
+            $schedule = collect($schedules[$doctor])
+                ->filter(fn (Schedule $schedule) => match ($when) {
+                    'past' => $schedule->date->format('Y-m-d') < $today->format('Y-m-d'),
+                    'today' => $schedule->date->format('Y-m-d') === $today->format('Y-m-d'),
+                    default => $schedule->date->format('Y-m-d') > $today->format('Y-m-d'),
+                })
+                ->values()
+                ->get($dayNumber);
+            $slot = $schedule->time_slots()->orderBy('start_time')->skip($slotNumber)->first();
+            $service = $doctors[$doctor]->services()->first();
 
-            if ($slot) {
+            $appointment = Appointment::create([
+                'patient_id' => $patients[$patient]->id,
+                'doctor_id' => $doctors[$doctor]->id,
+                'service_id' => $service->id,
+                'time_slot_id' => $slot->id,
+                'status' => $status,
+                'prescription' => $notes,
+            ]);
+
+            if ($status !== AppointmentStatus::CANCELLED) {
                 $slot->update(['status' => TimeSlotStatus::BOOKED]);
-
-                $appointment = Appointment::create([
-                    'patient_id' => $patient->id,
-                    'doctor_id' => $doctor->id,
-                    'service_id' => $service->id,
-                    'time_slot_id' => $slot->id,
-                    'status' => $map[5],
-                    'prescription' => $map[9],
-                ]);
-
-                // Create payment as every appointment strictly requires payment
-                Payment::create([
-                    'amount' => $service->price,
-                    'method' => $map[6],
-                    'status' => $map[7],
-                    'screenshot' => $map[8],
-                    'appointment_id' => $appointment->id,
-                    'paid_at' => $map[7] === PaymentStatus::PAID ? Carbon::now()->subMinutes(15) : null,
-                ]);
             }
+
+            Payment::create([
+                'appointment_id' => $appointment->id,
+                'amount' => $service->price,
+                'method' => $method,
+                'status' => $paymentStatus,
+                'screenshot' => $method === PaymentMethod::CASH ? null : $this->sampleReceipt($appointment->id),
+                'paid_at' => $paymentStatus === PaymentStatus::PENDING ? null : now()->subDay(),
+            ]);
         }
 
         // 13. Create sample blogs
@@ -295,26 +278,34 @@ class DatabaseSeeder extends Seeder
                 'slug' => '10-tips-for-maintaining-cardiovascular-health',
                 'description' => '<p>Your heart is the engine of your body. Keeping it healthy is vital for long-term wellness. Here are ten actionable tips to optimize your heart health:</p><ul><li><strong>Exercise regularly:</strong> Aim for at least 150 minutes of moderate-intensity aerobic exercise per week.</li><li><strong>Eat a balanced diet:</strong> Prioritize whole grains, leafy greens, healthy fats, and lean proteins.</li><li><strong>Monitor blood pressure:</strong> Get regular checkups to track and manage your numbers.</li><li><strong>Limit alcohol and quit smoking:</strong> Both have direct adverse effects on cardiac muscle.</li></ul>',
                 'image' => null,
-                'user_id' => 1, // Root User
+                'user_id' => $doctors[0]->user_id
             ],
             [
                 'title' => 'Understanding Pediatric Growth Charts',
                 'slug' => 'understanding-pediatric-growth-charts',
                 'description' => '<p>As a parent, tracking your child\'s development can be overwhelming. Growth charts are essential tools that pediatricians use to ensure your child is developing properly. They measure weight, height, and head circumference over time.</p><blockquote>Growth charts are not test scores; there is no "correct" percentile. Consistent growth along a child\'s own growth curve is the key indicator of health.</blockquote>',
                 'image' => null,
-                'user_id' => 2, // Admin User
+                'user_id' => $doctors[1]->user_id
             ],
             [
                 'title' => 'The Ultimate Guide to Modern Skincare Routines',
                 'slug' => 'the-ultimate-guide-to-modern-skincare-routines',
                 'description' => '<p>Dermatology highlights that healthy skin starts with understanding your skin type. Whether your skin is dry, oily, sensitive, or combination, a consistent daily routine is vital.</p><h2>The Core Routine:</h2><ol><li><strong>Cleansing:</strong> Wash away dirt and oil morning and night.</li><li><strong>Hydration:</strong> Moisturize to lock in hydration and support the skin barrier.</li><li><strong>Protection:</strong> Apply broad-spectrum SPF 30+ sunscreen daily, even on cloudy days.</li></ol>',
                 'image' => null,
-                'user_id' => 1, // Root User
+                'user_id' => $doctors[2]->user_id
             ]
         ];
 
         foreach ($blogs as $blogData) {
             \App\Models\Blog::create($blogData);
         }
+    }
+
+    private function sampleReceipt(int $number): string
+    {
+        $path = "payments/demo-{$number}.png";
+        Storage::disk(Payment::RECEIPT_DISK)->put($path, file_get_contents(resource_path('demo/sample-receipt.png')));
+
+        return $path;
     }
 }

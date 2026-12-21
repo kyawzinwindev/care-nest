@@ -27,8 +27,10 @@ class UsersTable
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('email')->searchable(),
                 TextColumn::make('role')
+                    ->badge()
+                    ->color('gray')
                     ->formatStateUsing(fn($state) => $state->label()),
-                TextColumn::make('created_at')->dateTime(timezone: config('clinic.timezone')),
+                TextColumn::make('created_at')->label('Joined')->date(timezone: config('clinic.timezone')),
             ])
             ->filters([
                 SelectFilter::make('role')

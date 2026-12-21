@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Services;
 
+use UnitEnum;
 use App\Filament\Resources\Services\Pages\CreateService;
 use App\Filament\Resources\Services\Pages\EditService;
 use App\Filament\Resources\Services\Pages\ListServices;
@@ -23,10 +24,12 @@ class ServiceResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::WrenchScrewdriver;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Clinic setup';
+
     #[Override]
     public static function getNavigationSort(): ?int
     {
-        return 3;
+        return 1;
     }
 
     public static function form(Schema $schema): Schema

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,5 +19,15 @@ class Blog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Plain text from the start of the article, without anything the sanitiser removes.
+     */
+    public function excerpt(int $limit = 120): string
+    {
+        $html = (string) str($this->description)->sanitizeHtml();
+
+        return Str::limit(Str::squish(html_entity_decode(strip_tags(str_replace('<', ' <', $html)))), $limit);
     }
 }

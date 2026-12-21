@@ -14,13 +14,13 @@
         .header {
             text-align: center;
             margin-bottom: 30px;
-            border-bottom: 2px solid #06b6d4;
+            border-bottom: 2px solid #0f2a5f;
             padding-bottom: 15px;
         }
         .clinic-name {
             font-size: 24px;
             font-weight: bold;
-            color: #0891b2;
+            color: #0f2a5f;
             margin: 0;
         }
         .clinic-sub {
@@ -59,7 +59,7 @@
         .section-heading {
             font-size: 14px;
             font-weight: bold;
-            color: #0891b2;
+            color: #0f2a5f;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 5px;
             margin-bottom: 15px;
@@ -110,7 +110,7 @@
         </tr>
         <tr>
             <td class="meta-label">Attending Doctor</td>
-            <td class="meta-value">Dr. {{ $appointment->doctor->user->name }}</td>
+            <td class="meta-value">{{ $appointment->doctor->display_name }}</td>
             <td class="meta-label">Service / Treatment</td>
             <td class="meta-value">{{ $appointment->service->name }}</td>
         </tr>
@@ -138,7 +138,7 @@
                         Authorized By:
                     </div>
                     <div style="font-weight: bold; color: #0f172a;">
-                        Dr. {{ $appointment->doctor->user->name }}
+                        {{ $appointment->doctor->display_name }}
                     </div>
                     <div style="font-size: 11px; color: #64748b; margin-top: 2px;">
                         Attending Medical Practitioner
@@ -151,7 +151,7 @@
     <div class="footer">
         This document is an official medical record generated electronically by the CareNest Clinic System.
         <br>
-        &copy; {{ date('Y') }} CareNest Clinic. All rights reserved.
+        &copy; {{ date('Y') }} {{ config('clinic.name') }}. All rights reserved.
     </div>
 
 </body>

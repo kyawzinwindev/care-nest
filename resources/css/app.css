@@ -5,7 +5,68 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* The site has one light theme, whatever the visitor's system prefers. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    /* Brand colour. The admin panel uses the same values in AdminPanelProvider. */
+    --color-navy-50: #f1f5fc;
+    --color-navy-100: #dfe8f7;
+    --color-navy-200: #c3d3ee;
+    --color-navy-300: #9bb4e0;
+    --color-navy-400: #6c8ccb;
+    --color-navy-500: #4768ad;
+    --color-navy-600: #23437f;
+    --color-navy-700: #0f2a5f;
+    --color-navy-800: #0b2150;
+    --color-navy-900: #081839;
+    --color-navy-950: #050f26;
+
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Outfit', var(--font-sans);
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-navy-700);
+        outline-offset: 2px;
+    }
+
+    /* Headings receive focus from script only, to announce a new step. */
+    [tabindex='-1']:focus {
+        outline: none;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* An always visible scrollbar for lists on the navy background. */
+.scroll-list::-webkit-scrollbar { width: 8px; }
+.scroll-list::-webkit-scrollbar-track { background: var(--color-navy-600); border-radius: 4px; }
+.scroll-list::-webkit-scrollbar-thumb { background: var(--color-navy-300); border-radius: 4px; }
+
+@supports not selector(::-webkit-scrollbar) {
+    .scroll-list { scrollbar-color: var(--color-navy-300) var(--color-navy-600); }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
