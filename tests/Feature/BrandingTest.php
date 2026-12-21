@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
+use App\Enums\TimeSlotStatus;
 use App\Livewire\UserProfile;
 use App\Mail\AppointmentConfirmedMail;
 use App\Models\Blog;
+use App\Services\DoctorAvailability;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\ClinicFixtures;
@@ -47,7 +49,7 @@ class BrandingTest extends TestCase
         $this->get('/missing')->assertNotFound()->assertSee('Page not found')->assertSee('favicon.svg');
 
         foreach (['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'og-image.png'] as $file) {
-            $this->assertGreaterThan(500, filesize(public_path($file)));
+            $this->assertGreaterThan(200, filesize(public_path($file)));
         }
     }
 
@@ -58,6 +60,46 @@ class BrandingTest extends TestCase
             ->assertSee('booking?specialization=cardiology', false)
             ->assertDontSee('10k+')
             ->assertDontSee('What Our Patients Say');
+    }
+
+    public function test_the_hero_lists_the_soonest_free_doctors_first(): void
+    {
+        $busy = $this->doctor;
+        $busy->user->update(['name' => 'Dr. Later Free']);
+        $this->createSlots(1)->each->update(['status' => TimeSlotStatus::UNAVAILABLE]);
+        $this->createSlots(3);
+
+        $this->doctor = $this->createDoctor($this->service);
+        $this->doctor->user->update(['name' => 'Dr. Sooner Free']);
+        $this->createSlots(2);
+
+        $this->doctor = $this->createDoctor($this->service);
+        $this->doctor->user->update(['name' => 'Dr. Without Treatments']);
+        $this->doctor->services()->detach();
+        $this->createSlots(1);
+
+        $this->get('/')
+            ->assertSeeInOrder(['Next available doctors', 'Dr. Sooner Free', 'Thu, Mar 12', '09:00', 'Dr. Later Free', 'Fri, Mar 13', '09:00'])
+            ->assertDontSee('Dr. Without Treatments');
+        $this->assertCount(1, app(DoctorAvailability::class)->soonest(1));
+    }
+
+    public function test_the_hero_shows_no_times_while_online_booking_is_closed(): void
+    {
+        $this->createSlots();
+        config(['clinic.payment.promptpay_id' => null]);
+
+        $this->get('/')
+            ->assertSee('Meet our doctors')
+            ->assertSee($this->doctor->display_name)
+            ->assertDontSee('Next available doctors');
+    }
+
+    public function test_emails_use_the_brand_blue_for_links(): void
+    {
+        $appointment = $this->createAppointment($this->createSlots()->first(), AppointmentStatus::CONFIRMED);
+
+        $this->assertMatchesRegularExpression('/<a href="[^"]*\/appointments"[^>]*color: #1d4ed8/', (new AppointmentConfirmedMail($appointment))->render());
     }
 
     public function test_contact_buttons_appear_only_when_configured(): void

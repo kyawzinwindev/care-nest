@@ -6,16 +6,16 @@
         @php($free = $slot->status === \App\Enums\TimeSlotStatus::AVAILABLE)
         <button type="button" wire:key="slot-{{ $slot->id }}" wire:click="{!! sprintf($action, $slot->id) !!}" @disabled(! $free)
             aria-pressed="{{ $selected === $slot->id ? 'true' : 'false' }}"
-            class="px-3 py-3.5 rounded-xl border text-sm font-semibold transition-colors {{ $selected === $slot->id ? 'border-cyan-400 bg-cyan-500/20 text-white' : ($free ? 'border-slate-700 bg-slate-950 text-slate-200 hover:border-cyan-500/60' : 'border-slate-800 text-slate-400 cursor-not-allowed') }}">
+            class="px-3 py-3.5 rounded-xl border text-sm font-semibold transition-colors {{ $selected === $slot->id ? 'border-blue-700 bg-blue-700 text-white' : ($free ? 'border-slate-300 bg-white text-slate-800 hover:border-blue-500' : 'border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed') }}">
             <span class="{{ $free ? '' : 'line-through' }}">{{ $slot->time_range }}</span>
             @unless ($free)
                 <span class="block text-xs font-normal mt-0.5">Not available</span>
             @endunless
             @if ($slot->schedule->branch)
-                <span class="block text-xs font-normal text-slate-400 mt-0.5">{{ $slot->schedule->branch->name }}</span>
+                <span class="block text-xs font-normal mt-0.5">{{ $slot->schedule->branch->name }}</span>
             @endif
         </button>
     @empty
-        <p class="col-span-full p-8 border border-slate-800 text-slate-400 text-sm text-center rounded-2xl">No times left on this date. Please choose another.</p>
+        <p class="col-span-full p-8 border border-slate-200 text-slate-600 text-sm text-center rounded-2xl">No times left on this date. Please choose another.</p>
     @endforelse
 </div>

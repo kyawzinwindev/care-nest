@@ -6,5 +6,5 @@
         <x-ui.button type="submit" loading="resetPassword" loading-text="Saving..." class="w-full">Reset password</x-ui.button>
     </form>
 
-    <p class="mt-8 text-center text-sm"><a href="{{ route('login') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold">Back to sign in</a></p>
+    <p class="mt-8 text-center text-sm"><a href="{{ route('login') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Back to sign in</a></p>
 </x-ui.auth-card>

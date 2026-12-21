@@ -9,11 +9,11 @@
             default => 'px-6 py-3.5 text-sm font-bold',
         },
         match ($variant) {
-            'secondary' => 'text-slate-200 bg-slate-900/60 border border-slate-700 hover:bg-slate-800 hover:text-white',
-            'accent' => 'text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/10',
-            'danger' => 'text-rose-400 border border-rose-500/30 hover:bg-rose-500/10',
-            'danger-solid' => 'text-white bg-rose-700 hover:bg-rose-600',
-            default => 'text-slate-900 bg-gradient-to-r from-cyan-400 to-violet-400 hover:from-cyan-300 hover:to-violet-300',
+            'secondary' => 'text-slate-800 bg-white border border-slate-300 hover:bg-slate-100 hover:text-blue-700',
+            'accent' => 'text-blue-700 border border-blue-300 bg-white hover:bg-blue-50',
+            'danger' => 'text-rose-700 border border-rose-300 bg-white hover:bg-rose-50',
+            'danger-solid' => 'text-white bg-rose-700 hover:bg-rose-800',
+            default => 'text-white bg-blue-700 hover:bg-blue-800',
         },
     ];
 @endphp

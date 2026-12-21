@@ -5,6 +5,9 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* The site has one light theme, whatever the visitor's system prefers. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
@@ -13,11 +16,11 @@
 
 @layer base {
     :root {
-        color-scheme: dark;
+        color-scheme: light;
     }
 
     :focus-visible {
-        outline: 2px solid var(--color-cyan-300);
+        outline: 2px solid var(--color-blue-700);
         outline-offset: 2px;
     }
 

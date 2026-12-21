@@ -5,8 +5,8 @@
         <x-ui.button type="submit" loading="login" loading-text="Signing in..." class="w-full">Sign in</x-ui.button>
     </form>
 
-    <div class="mt-8 text-center text-sm text-slate-400 space-y-3">
-        <p><a href="{{ route('password.request') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold">Forgot your password?</a></p>
-        <p>New here? <a href="{{ route('register') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold">Create an account</a></p>
+    <div class="mt-8 text-center text-sm text-slate-600 space-y-3">
+        <p><a href="{{ route('password.request') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Forgot your password?</a></p>
+        <p>New here? <a href="{{ route('register') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Create an account</a></p>
     </div>
 </x-ui.auth-card>

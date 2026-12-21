@@ -14,13 +14,13 @@
         .header {
             text-align: center;
             margin-bottom: 30px;
-            border-bottom: 2px solid #06b6d4;
+            border-bottom: 2px solid #1d4ed8;
             padding-bottom: 15px;
         }
         .clinic-name {
             font-size: 24px;
             font-weight: bold;
-            color: #0891b2;
+            color: #1d4ed8;
             margin: 0;
         }
         .clinic-sub {
@@ -59,7 +59,7 @@
         .section-heading {
             font-size: 14px;
             font-weight: bold;
-            color: #0891b2;
+            color: #1d4ed8;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 5px;
             margin-bottom: 15px;

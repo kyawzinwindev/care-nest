@@ -11,5 +11,5 @@
         <x-ui.button type="submit" loading="register" loading-text="Creating account..." class="w-full">Create account</x-ui.button>
     </form>
 
-    <p class="mt-8 text-center text-sm text-slate-400">Already registered? <a href="{{ route('login') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold">Sign in</a></p>
+    <p class="mt-8 text-center text-sm text-slate-600">Already registered? <a href="{{ route('login') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Sign in</a></p>
 </x-ui.auth-card>

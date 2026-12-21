@@ -5,18 +5,18 @@
     x-on:wizard-step-changed.window="$nextTick(() => { window.scrollTo({ top: 0 }); document.getElementById('wizard-heading')?.focus({ preventScroll: true }) })">
     <div class="max-w-5xl mx-auto">
         <nav aria-label="Booking progress" class="mb-10">
-            <p class="text-sm text-slate-300 mb-4 sm:hidden">Step {{ $step }} of 5: <strong class="text-white">{{ $steps[$step] ?? '' }}</strong></p>
+            <p class="text-sm text-slate-700 mb-4 sm:hidden">Step {{ $step }} of 5: <strong class="text-slate-900">{{ $steps[$step] ?? '' }}</strong></p>
             <ol class="grid grid-cols-5 gap-2">
                 @foreach ($steps as $number => $label)
-                    <li @if ($number === $step) aria-current="step" @endif class="border-t-4 pt-3 {{ $number <= $step ? 'border-cyan-400' : 'border-slate-800' }}">
+                    <li @if ($number === $step) aria-current="step" @endif class="border-t-4 pt-3 {{ $number <= $step ? 'border-blue-700' : 'border-slate-200' }}">
                         @if ($number < $step)
-                            <button type="button" wire:click="goToStep({{ $number }})" class="inline-flex items-center gap-2 py-1 rounded text-sm font-semibold text-cyan-300 hover:text-cyan-200">
+                            <button type="button" wire:click="goToStep({{ $number }})" class="inline-flex items-center gap-2 py-1 rounded text-sm font-semibold text-blue-700 hover:text-blue-900">
                                 @svg('heroicon-m-check-circle', 'w-5 h-5', ['aria-hidden' => 'true'])
                                 <span class="sr-only sm:not-sr-only">{{ $label }}</span>
                                 <span class="sr-only">(done, go back)</span>
                             </button>
                         @else
-                            <span class="inline-flex items-center gap-2 py-1 text-sm {{ $number === $step ? 'font-bold text-white' : 'text-slate-400' }}">
+                            <span class="inline-flex items-center gap-2 py-1 text-sm {{ $number === $step ? 'font-bold text-slate-900' : 'text-slate-600' }}">
                                 <span aria-hidden="true">{{ $number }}</span>
                                 <span class="sr-only sm:not-sr-only">{{ $label }}</span>
                             </span>
@@ -26,11 +26,11 @@
             </ol>
         </nav>
 
-        <div wire:loading.delay.long.flex wire:target="selectSpecialization, selectService, selectDoctor, selectTimeSlot, goToStep, startOver, date, isLogin" style="display: none" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-800 border border-slate-700 text-sm text-slate-100 shadow-xl">
+        <div wire:loading.delay.long.flex wire:target="selectSpecialization, selectService, selectDoctor, selectTimeSlot, goToStep, startOver, date, isLogin" style="display: none" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-sm text-white shadow-xl">
             <x-ui.spinner /> Loading...
         </div>
 
-        <div class="bg-slate-900/40 border border-slate-800/80 rounded-3xl shadow-2xl p-5 sm:p-10">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-10">
             @includeWhen($step === 1, 'livewire.booking.treatment')
             @includeWhen($step === 2, 'livewire.booking.doctor')
             @includeWhen($step === 3, 'livewire.booking.time')
@@ -39,7 +39,7 @@
         </div>
 
         @if ($step > 1)
-            <p class="mt-6 text-center"><button type="button" wire:click="startOver" class="py-2 text-sm text-slate-400 hover:text-white underline underline-offset-4">Start over</button></p>
+            <p class="mt-6 text-center"><button type="button" wire:click="startOver" class="py-2 text-sm text-slate-600 hover:text-blue-700 underline underline-offset-4">Start over</button></p>
         @endif
     </div>
 </div>

@@ -1,11 +1,11 @@
 <div class="py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-6xl mx-auto">
-        <h1 class="text-3xl font-extrabold text-white tracking-tight font-display">Profile and security</h1>
-        <p class="text-sm text-slate-400 mt-1 mb-8">Keep your details up to date for your next visit.</p>
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight font-display">Profile and security</h1>
+        <p class="text-sm text-slate-600 mt-1 mb-8">Keep your details up to date for your next visit.</p>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            <section class="lg:col-span-2 bg-slate-900/40 border border-slate-800/80 rounded-3xl p-6 sm:p-10">
-                <h2 class="text-xl font-bold text-white font-display mb-6">Your details</h2>
+            <section class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 sm:p-10">
+                <h2 class="text-xl font-bold text-slate-900 font-display mb-6">Your details</h2>
 
                 @if (session()->has('profile_success'))
                     <x-ui.alert class="mb-6">{{ session('profile_success') }}</x-ui.alert>
@@ -25,9 +25,9 @@
                 </form>
             </section>
 
-            <section class="bg-slate-900/40 border border-slate-800/80 rounded-3xl p-6 sm:p-8">
-                <h2 class="text-xl font-bold text-white font-display">Change password</h2>
-                <p class="text-xs text-slate-400 mt-1 mb-6">This signs you out on your other devices.</p>
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
+                <h2 class="text-xl font-bold text-slate-900 font-display">Change password</h2>
+                <p class="text-xs text-slate-600 mt-1 mb-6">This signs you out on your other devices.</p>
 
                 @if (session()->has('password_success'))
                     <x-ui.alert class="mb-6">{{ session('password_success') }}</x-ui.alert>
