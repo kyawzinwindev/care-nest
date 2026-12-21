@@ -1,6 +1,6 @@
 <x-layouts.app>
     <section class="bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-12 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
                 <p class="text-sm font-semibold text-teal-700 mb-4">Online clinic appointments</p>
 
@@ -29,14 +29,25 @@
                 @endif
             </div>
 
-            <div class="w-full max-w-md lg:max-w-sm mx-auto">
-                <x-clinic-illustration />
+            <div class="rounded-2xl bg-blue-900 p-5 sm:p-8 shadow-lg">
+                <h2 class="text-2xl font-bold text-white font-display">Find your appointment</h2>
+
+                <form action="{{ route('booking') }}" method="GET" class="mt-5">
+                    <label for="hero-specialty" class="block text-sm font-semibold text-blue-100 mb-2">What do you need help with?</label>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <select id="hero-specialty" name="specialization" class="w-full sm:flex-1 min-w-0 px-4 py-3 rounded-xl bg-white border border-white text-slate-900 focus-visible:outline-white">
+                            <option value="">Any specialty</option>
+                            @foreach ($specialties as $specialty)
+                                <option value="{{ $specialty->value }}">{{ $specialty->label() }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors focus-visible:outline-white">See treatments</button>
+                    </div>
+                </form>
 
                 @if ($openings->isNotEmpty() || $doctors->isNotEmpty())
-                    <div class="relative -mt-16 mx-3 sm:mx-6 rounded-2xl bg-white border border-slate-200 shadow-lg p-4 sm:p-5">
-                        <h2 class="text-lg font-bold text-slate-900 font-display">{{ $openings->isNotEmpty() ? 'Next available doctors' : 'Meet our doctors' }}</h2>
-                        <p class="text-sm text-slate-600 mt-0.5 mb-4">{{ $openings->isNotEmpty() ? 'Choose one to see treatments in that specialty.' : 'Choose one to see treatments and prices.' }}</p>
-
+                    <div class="mt-6 pt-6 border-t border-blue-700">
+                        <h3 class="text-sm font-semibold text-blue-100 mb-3">{{ $openings->isNotEmpty() ? 'Next available doctors' : 'Meet our doctors' }}</h3>
                         <ul class="space-y-2">
                             @foreach ($openings as $opening)
                                 <x-doctor-row :doctor="$opening->schedule->doctor" :slot-time="$opening->startsAt()" />

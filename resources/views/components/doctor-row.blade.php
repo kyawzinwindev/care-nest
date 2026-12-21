@@ -1,7 +1,7 @@
 @props(['doctor', 'slotTime' => null])
 
 <li>
-    <a href="{{ route('booking', ['specialization' => $doctor->specialization->value]) }}" class="flex items-center gap-3 p-3 sm:gap-4 sm:p-4 rounded-xl bg-white border border-slate-200 hover:border-blue-500 transition-colors">
+    <a href="{{ route('booking', ['specialization' => $doctor->specialization->value]) }}" class="flex items-center gap-3 p-3 sm:gap-4 rounded-xl bg-white border border-slate-200 hover:border-blue-500 transition-colors focus-visible:outline-white">
         <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-sm shrink-0" aria-hidden="true">{{ $doctor->initials }}</span>
         <span class="min-w-0 flex-1">
             <span class="block font-semibold text-slate-900">{{ $doctor->display_name }}</span>

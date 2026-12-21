@@ -84,11 +84,14 @@ class BrandingTest extends TestCase
         $this->assertCount(1, app(DoctorAvailability::class)->soonest(1));
     }
 
-    public function test_the_hero_illustration_is_decorative_and_can_be_paused(): void
+    public function test_the_hero_specialty_picker_opens_booking(): void
     {
         $this->get('/')
-            ->assertSee('<svg viewBox="0 30 440 500" class="block w-full h-auto" aria-hidden="true"', false)
-            ->assertSee('aria-label="Pause animation"', false);
+            ->assertSee('Find your appointment')
+            ->assertSee('<option value="cardiology">Cardiology</option>', false);
+
+        $this->get('/booking?specialization=cardiology')->assertOk()->assertSee('Cardiology treatments');
+        $this->get('/booking?specialization=')->assertOk()->assertSee('What do you need help with?');
     }
 
     public function test_the_hero_shows_no_times_while_online_booking_is_closed(): void

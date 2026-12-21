@@ -38,28 +38,6 @@
     display: none !important;
 }
 
-/* Hero illustration */
-.clinic-cloud { animation: clinic-drift 16s ease-in-out infinite alternate; }
-.clinic-cloud-slow { animation-duration: 24s; animation-direction: alternate-reverse; }
-.clinic-light { opacity: 0; animation: clinic-light 8s ease-in-out infinite; }
-.clinic-tree { transform-box: fill-box; transform-origin: 50% 100%; animation: clinic-sway 6s ease-in-out infinite alternate; }
-.clinic-tree-late { animation-delay: -3s; }
-.clinic-cross { transform-box: fill-box; transform-origin: center; animation: clinic-pulse 4s ease-in-out infinite; }
-.clinic-door-left { animation: clinic-door 10s ease-in-out infinite; --slide: -32px; }
-.clinic-door-right { animation: clinic-door 10s ease-in-out infinite; --slide: 32px; }
-.clinic-paused * { animation-play-state: paused; }
-
-@keyframes clinic-drift { from { transform: translateX(-14px); } to { transform: translateX(34px); } }
-@keyframes clinic-light { 0%, 100% { opacity: 0; } 40%, 70% { opacity: 1; } }
-@keyframes clinic-sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
-@keyframes clinic-pulse { 50% { transform: scale(1.1); } }
-@keyframes clinic-door { 0%, 25%, 75%, 100% { transform: none; } 38%, 62% { transform: translateX(var(--slide)); } }
-
-@media (prefers-reduced-motion: reduce) {
-    .clinic * { animation: none !important; }
-    .clinic-pause { display: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

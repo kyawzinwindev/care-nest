@@ -19,11 +19,11 @@ class HomeController extends Controller
         $services = Service::whereHas('doctors')->orderBy('id')->get();
 
         // Free times are only useful while patients can book them online.
-        $openings = PaymentMethod::onlineOptions() ? $availability->soonest(2) : collect();
+        $openings = PaymentMethod::onlineOptions() ? $availability->soonest(3) : collect();
 
         return view('home', [
             'openings' => $openings,
-            'doctors' => $openings->isEmpty() ? Doctor::with('user')->has('services')->oldest('id')->take(2)->get() : collect(),
+            'doctors' => $openings->isEmpty() ? Doctor::with('user')->has('services')->oldest('id')->take(3)->get() : collect(),
             'doctorCount' => Doctor::count(),
             'serviceCount' => $services->count(),
             'services' => $services->unique('specialization')->take(6),
