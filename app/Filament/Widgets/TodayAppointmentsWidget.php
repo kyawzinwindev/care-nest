@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Models\Appointment;
 use App\Filament\Resources\Appointments\AppointmentResource;
@@ -23,7 +24,8 @@ class TodayAppointmentsWidget extends BaseWidget
         $user = auth()->user();
 
         $query = Appointment::query()
-            ->whereHas('time_slot.schedule', fn($q) => $q->where('date', now()->format('Y-m-d')));
+            ->today()
+            ->with(['patient.user', 'doctor.user', 'service', 'time_slot.schedule']);
 
         if ($user->role === Role::DOCTOR) {
             $query->where('doctor_id', $user->doctor?->id);
@@ -42,11 +44,11 @@ class TodayAppointmentsWidget extends BaseWidget
                     ->formatStateUsing(fn($record) => $record->time_slot ? $record->time_slot->start_time . ' - ' . $record->time_slot->end_time : ''),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn($state) => match ($state) {
-                        'pending' => 'warning',
-                        'confirmed' => 'success',
-                        'cancelled' => 'danger',
-                        default => 'gray',
+                    ->color(fn (AppointmentStatus $state) => match ($state) {
+                        AppointmentStatus::PENDING => 'warning',
+                        AppointmentStatus::CONFIRMED => 'info',
+                        AppointmentStatus::FINISHED => 'success',
+                        AppointmentStatus::CANCELLED => 'danger',
                     }),
             ])
             ->actions([

@@ -7,6 +7,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\TimeSlotStatus;
 use App\Exceptions\InvalidAppointmentTransition;
+use App\Services\AppointmentConfirmationNotifier;
 use Illuminate\Support\Facades\DB;
 
 class AppointmentObserver
@@ -74,20 +75,7 @@ class AppointmentObserver
                         ]);
                     }
 
-                    $appointment->patient->user->notifications()->create([
-                        'appointment_id' => $appointment->id,
-                        'title' => 'Appointment Confirmed',
-                        'message' => sprintf(
-                            'Your appointment for %s with Dr. %s on %s is confirmed.',
-                            $appointment->service->name,
-                            $appointment->doctor->user->name,
-                            \Carbon\Carbon::parse($appointment->time_slot->schedule->date)->format('M d, Y') . ' at ' . $appointment->time_slot->start_time
-                        ),
-                        'is_read' => false,
-                    ]);
-
-                    \Illuminate\Support\Facades\Mail::to($appointment->patient->user->email)
-                        ->queue(new \App\Mail\AppointmentConfirmedMail($appointment));
+                    app(AppointmentConfirmationNotifier::class)->notify($appointment);
                 });
             }
         }

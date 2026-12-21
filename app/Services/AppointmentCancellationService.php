@@ -35,7 +35,15 @@ class AppointmentCancellationService
             throw new \InvalidArgumentException($problem);
         }
 
-        // 2. Cancel and notify together. The transition re-checks the state under a lock,
+        $this->cancelAsSystem($appointment);
+    }
+
+    /**
+     * Cancel without a signed-in user, for scheduled jobs.
+     */
+    public function cancelAsSystem(Appointment $appointment): void
+    {
+        // Cancel and notify together. The transition re-checks the state under a lock,
         // and AppointmentObserver releases the slot and records any refund due.
         DB::transaction(function () use ($appointment) {
             $this->transitions->transition($appointment, AppointmentStatus::CANCELLED);

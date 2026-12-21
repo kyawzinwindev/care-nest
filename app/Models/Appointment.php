@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AppointmentStatus;
 use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -73,5 +74,15 @@ class Appointment extends Model
             $this->status === AppointmentStatus::CONFIRMED && now()->addHours($notice)->isAfter($startsAt) => "Confirmed appointments need {$notice} hours' notice to cancel online. Please contact the clinic.",
             default => null,
         };
+    }
+
+    /**
+     * Appointments still going ahead, or done, on today's date at the clinic.
+     */
+    public function scopeToday(Builder $query): void
+    {
+        $query->where('status', '<>', AppointmentStatus::CANCELLED)
+            ->whereHas('time_slot.schedule', fn (Builder $query) => $query
+                ->whereDate('date', now(config('clinic.timezone'))->toDateString()));
     }
 }

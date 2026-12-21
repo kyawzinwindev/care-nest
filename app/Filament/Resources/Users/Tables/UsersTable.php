@@ -28,7 +28,7 @@ class UsersTable
                 TextColumn::make('email')->searchable(),
                 TextColumn::make('role')
                     ->formatStateUsing(fn($state) => $state->label()),
-                TextColumn::make('created_at')->dateTime(),
+                TextColumn::make('created_at')->dateTime(timezone: config('clinic.timezone')),
             ])
             ->filters([
                 SelectFilter::make('role')

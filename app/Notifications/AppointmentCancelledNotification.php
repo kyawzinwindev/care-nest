@@ -5,13 +5,18 @@ namespace App\Notifications;
 use App\Models\Appointment;
 use App\Channels\CustomDatabaseChannel;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AppointmentCancelledNotification extends Notification implements ShouldQueue
+class AppointmentCancelledNotification extends Notification implements ShouldQueueAfterCommit
 {
     use Queueable;
+
+    public int $tries = 3;
+
+    /** @var array<int, int> */
+    public array $backoff = [60, 300];
 
     /**
      * Create a new notification instance.
@@ -52,7 +57,7 @@ class AppointmentCancelledNotification extends Notification implements ShouldQue
             'appointment_id' => $this->appointment->id,
             'title' => 'Appointment Cancelled',
             'message' => sprintf(
-                'Your appointment for %s with Dr. %s on %s at %s has been cancelled. If you have any questions,please contact our clinic support immediately',
+                'Your appointment for %s with Dr. %s on %s at %s has been cancelled. If you have any questions, please contact our clinic support.',
                 $this->appointment->service->name,
                 $this->appointment->doctor->user->name,
                 $date,

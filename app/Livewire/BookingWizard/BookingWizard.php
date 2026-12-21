@@ -385,6 +385,17 @@ class BookingWizard extends Component
                     ]);
                 }
 
+                // Lock the patient so parallel requests cannot slip past the limit together.
+                Patient::whereKey($patient->id)->lockForUpdate()->first();
+
+                $pending = Appointment::where('patient_id', $patient->id)
+                    ->where('status', AppointmentStatus::PENDING)
+                    ->count();
+
+                if ($pending >= config('clinic.booking.max_pending_per_patient')) {
+                    throw new BookingUnavailable('You already have the maximum number of bookings awaiting review. Please wait for the clinic to confirm them.');
+                }
+
                 $appointment = Appointment::create([
                     'patient_id' => $patient->id,
                     'doctor_id' => $doctor->id,

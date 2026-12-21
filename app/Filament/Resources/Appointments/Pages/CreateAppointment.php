@@ -9,6 +9,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\Appointments\AppointmentResource;
 use App\Models\TimeSlot;
+use App\Services\AppointmentConfirmationNotifier;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
@@ -86,6 +87,8 @@ class CreateAppointment extends CreateRecord
                 'paid_at' => now(),
             ]);
         }
+
+        app(AppointmentConfirmationNotifier::class)->notify($this->record);
     }
 
     #[Override]

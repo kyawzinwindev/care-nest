@@ -24,7 +24,7 @@ class StatsOverview extends BaseWidget
             $doctorId = $user->doctor?->id;
 
             $todayAppointments = Appointment::where('doctor_id', $doctorId)
-                ->whereHas('time_slot.schedule', fn($q) => $q->where('date', now()->format('Y-m-d')))
+                ->today()
                 ->count();
 
             $pendingAppointments = Appointment::where('doctor_id', $doctorId)
@@ -32,7 +32,7 @@ class StatsOverview extends BaseWidget
                 ->count();
 
             $todaySlots = TimeSlot::where('status', TimeSlotStatus::AVAILABLE)
-                ->whereHas('schedule', fn($q) => $q->where('doctor_id', $doctorId)->where('date', now()->format('Y-m-d')))
+                ->whereHas('schedule', fn($q) => $q->where('doctor_id', $doctorId)->whereDate('date', now(config('clinic.timezone'))->toDateString()))
                 ->count();
 
             return [
@@ -51,7 +51,7 @@ class StatsOverview extends BaseWidget
             ];
         }
 
-        $todayAppointments = Appointment::whereHas('time_slot.schedule', fn($q) => $q->where('date', now()->format('Y-m-d')))->count();
+        $todayAppointments = Appointment::today()->count();
         $pendingAppointments = Appointment::where('status', AppointmentStatus::PENDING)->count();
         $doctorsCount = Doctor::count();
         $patientsCount = Patient::count();

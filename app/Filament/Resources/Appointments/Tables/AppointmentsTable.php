@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Appointments\Tables;
 
 use App\Enums\AppointmentStatus;
+use App\Enums\Role;
 use App\Enums\TimeSlotStatus;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Actions\EditAction;
@@ -52,6 +53,7 @@ class AppointmentsTable
                     ->visible(fn () => auth()->user()->isRoot()),
 
                 SelectFilter::make("doctor")
+                    ->visible(fn () => auth()->user()->role !== Role::DOCTOR)
                     ->relationship(
                         'doctor',
                         'id',
@@ -67,7 +69,13 @@ class AppointmentsTable
                     ->relationship(
                         'patient',
                         'id',
-                        fn($query) => $query->with('user')
+                        fn ($query) => $query->with('user')->when(
+                            auth()->user()->role === Role::DOCTOR,
+                            fn ($query) => $query->whereHas(
+                                'appointment',
+                                fn ($query) => $query->where('doctor_id', auth()->user()->doctor?->id),
+                            ),
+                        )
                     )
                     ->getOptionLabelFromRecordUsing(
                         fn($record) => $record->user->name

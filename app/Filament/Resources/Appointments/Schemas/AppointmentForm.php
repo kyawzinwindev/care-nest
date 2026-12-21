@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Appointments\Schemas;
 
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
+use App\Models\Doctor;
+use App\Models\Patient;
 use App\Models\Payment;
 use App\Enums\TimeSlotStatus;
 use App\Enums\AppointmentStatus;
@@ -30,11 +32,12 @@ class AppointmentForm
                         modifyQueryUsing: fn($query) => $query->whereHas(
                             'user',
                             fn($q) => $q->where('role', Role::PATIENT)
-                        )
+                        )->with('user')
                     )
                     ->getOptionLabelFromRecordUsing(
                         fn($record) => $record->user->name
                     )
+                    ->getSearchResultsUsing(fn (string $search) => self::searchByUser(Patient::class, $search))
                     ->searchable()
                     ->preload()
                     ->required()
@@ -46,11 +49,12 @@ class AppointmentForm
                         modifyQueryUsing: fn($query) => $query->whereHas(
                             'user',
                             fn($q) => $q->where('role', Role::DOCTOR)
-                        )
+                        )->with('user')
                     )
                     ->getOptionLabelFromRecordUsing(
                         fn($record) => $record->user->name
                     )
+                    ->getSearchResultsUsing(fn (string $search) => self::searchByUser(Doctor::class, $search))
                     ->searchable()
                     ->preload()
                     ->required()
@@ -96,7 +100,7 @@ class AppointmentForm
                     ->disabled(fn ($record) => $record !== null),
                 Select::make('schedule_id')
                     ->label("Available Schedules")
-                    ->options(function (Get $get) {
+                    ->options(function (Get $get, $record) {
 
                         $doctorId = $get('doctor_id');
 
@@ -106,7 +110,14 @@ class AppointmentForm
 
                         return \App\Models\Schedule::query()
                             ->where('doctor_id', $doctorId)
-                            ->pluck('date', 'id');
+                            ->when(! $record, fn ($query) => $query
+                                ->whereDate('date', '>=', now(config('clinic.timezone'))->toDateString()))
+                            ->orderBy('date')
+                            ->orderBy('start_time')
+                            ->get()
+                            ->mapWithKeys(fn ($schedule) => [
+                                $schedule->id => $schedule->date->format('D, M d, Y').' ('.substr($schedule->start_time, 0, 5).' - '.substr($schedule->end_time, 0, 5).')',
+                            ]);
                     })
                     ->required()
                     ->live()
@@ -227,5 +238,24 @@ class AppointmentForm
                     ])
                     ->visible(fn ($record) => $record !== null),
             ]);
+    }
+
+    /**
+     * Patients and doctors keep their name and email on the related user.
+     *
+     * @param  class-string<Patient|Doctor>  $model
+     * @return array<int, string>
+     */
+    private static function searchByUser(string $model, string $search): array
+    {
+        return $model::query()
+            ->with('user')
+            ->whereHas('user', fn ($query) => $query
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%"))
+            ->limit(50)
+            ->get()
+            ->mapWithKeys(fn ($record) => [$record->id => "{$record->user->name} ({$record->user->email})"])
+            ->all();
     }
 }

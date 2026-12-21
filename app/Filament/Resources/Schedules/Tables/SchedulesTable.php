@@ -28,7 +28,7 @@ class SchedulesTable
                 TextColumn::make("end_time")->label("End Time"),
                 TextColumn::make("slot_duration_minutes")
                     ->label("Duration"),
-                TextColumn::make("created_at")->dateTime()
+                TextColumn::make("created_at")->dateTime(timezone: config('clinic.timezone'))
             ])
             ->filters([
                 SelectFilter::make("doctor")
