@@ -9,6 +9,7 @@ use App\Enums\Role;
 use App\Enums\Specialization;
 use App\Enums\TimeSlotStatus;
 use App\Exceptions\BookingUnavailable;
+use App\Livewire\Concerns\ThrottlesLogins;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
@@ -23,11 +24,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Carbon\Carbon;
 
 class BookingWizard extends Component
 {
-    use WithFileUploads;
+    use ThrottlesLogins, WithFileUploads;
 
     // Wizard navigation state
     public int $step = 1;
@@ -79,15 +79,8 @@ class BookingWizard extends Component
         }
 
         // If authenticated patient, pre-fill some metrics
-        if (Auth::check() && Auth::user()->role === Role::PATIENT) {
-            $patient = Auth::user()->patient;
-            if ($patient) {
-                $this->dob = $patient->dob
-    ? Carbon::parse($patient->dob)->format('Y-m-d')
-    : '';
-                $this->weight = $patient->weight ?? '';
-                $this->height = $patient->height ?? '';
-            }
+        if (Auth::check()) {
+            $this->loadPatientDetails();
         }
     }
 
@@ -236,56 +229,46 @@ class BookingWizard extends Component
             ]);
         }
 
-        if ($targetStep === 5) {
-            $this->handleStep4Validation();
+        if ($targetStep === 5 && ! $this->handleStep4Validation()) {
+            return;
         }
 
         $this->step = $targetStep;
     }
 
-    protected function handleStep4Validation()
+    /**
+     * Sign in or register the patient if needed, and validate their details.
+     *
+     * @return bool whether the wizard may continue
+     */
+    protected function handleStep4Validation(): bool
     {
+        $detailRules = [
+            'dob' => 'required|date|before:today',
+            'weight' => 'required|numeric|min:1|max:500',
+            'height' => 'required|numeric|min:1|max:300',
+        ];
+
         if (Auth::check()) {
+            $this->validate($detailRules);
+        } elseif ($this->isLogin) {
             $this->validate([
-                'dob' => 'required|date',
-                'weight' => 'required|numeric|min:1',
-                'height' => 'required|numeric|min:1',
+                'loginEmail' => 'required|email',
+                'loginPassword' => 'required',
             ]);
+
+            $this->attemptLogin($this->loginEmail, $this->loginPassword, 'loginEmail');
+            $this->reset('loginPassword');
+            $this->loadPatientDetails();
         } else {
-            if ($this->isLogin) {
-                $this->validate([
-                    'loginEmail' => 'required|email',
-                    'loginPassword' => 'required',
-                ]);
+            $this->validate([
+                'registerName' => 'required|string|max:255',
+                'registerEmail' => 'required|email|max:255|unique:users,email',
+                'registerPassword' => 'required|min:8',
+                ...$detailRules,
+            ]);
 
-                if (!Auth::attempt(['email' => $this->loginEmail, 'password' => $this->loginPassword])) {
-                    $this->addError('loginEmail', 'These credentials do not match our records.');
-                    throw new \Illuminate\Validation\ValidationException($this);
-                }
-
-                session()->regenerate();
-
-                if (Auth::user()->role !== Role::PATIENT) {
-                    return $this->redirect('/admin');
-                }
-
-                // Load patient info if patient exists
-                $patient = Auth::user()->patient;
-                if ($patient) {
-                    $this->dob = $patient->dob ? $patient->dob->format('Y-m-d') : '';
-                    $this->weight = $patient->weight ?? '';
-                    $this->height = $patient->height ?? '';
-                }
-            } else {
-                $this->validate([
-                    'registerName' => 'required|string|max:255',
-                    'registerEmail' => 'required|email|unique:users,email',
-                    'registerPassword' => 'required|min:8',
-                    'dob' => 'required|date',
-                    'weight' => 'required|numeric|min:1',
-                    'height' => 'required|numeric|min:1',
-                ]);
-
+            $user = DB::transaction(function () {
                 $user = User::create([
                     'name' => $this->registerName,
                     'email' => $this->registerEmail,
@@ -300,14 +283,41 @@ class BookingWizard extends Component
                     'height' => $this->height,
                 ]);
 
-                Auth::login($user);
-            }
+                return $user;
+            });
+
+            $this->reset('registerPassword');
+            Auth::login($user);
+        }
+
+        if (Auth::user()->role !== Role::PATIENT) {
+            $this->redirect('/admin');
+
+            return false;
+        }
+
+        // A patient who just signed in without saved details stays here to add them.
+        return $this->dob !== '' && $this->weight !== '' && $this->height !== '';
+    }
+
+    protected function loadPatientDetails(): void
+    {
+        $patient = Auth::user()->patient;
+
+        if ($patient) {
+            $this->dob = $patient->dob?->format('Y-m-d') ?? '';
+            $this->weight = $patient->weight ?? '';
+            $this->height = $patient->height ?? '';
         }
     }
 
     public function submitBooking()
     {
-        $this->handleStep4Validation();
+        if (! $this->handleStep4Validation()) {
+            $this->step = 4;
+
+            return;
+        }
 
         // Enforce online payment validation (card/qr and screenshot proof are mandatory)
         $this->validate([

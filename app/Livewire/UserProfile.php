@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Patient;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Carbon\Carbon;
 
@@ -44,7 +45,7 @@ class UserProfile extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-            'dob' => 'required|date',
+            'dob' => 'required|date|before:today',
             'weight' => 'required|numeric|min:1|max:500',
             'height' => 'required|numeric|min:1|max:300',
         ]);
@@ -88,9 +89,11 @@ class UserProfile extends Component
             return;
         }
 
-        $user->update([
+        // AuthenticateSession signs out every other session once the password changes.
+        $user->forceFill([
             'password' => Hash::make($this->newPassword),
-        ]);
+            'remember_token' => Str::random(60),
+        ])->save();
 
         $this->currentPassword = '';
         $this->newPassword = '';
