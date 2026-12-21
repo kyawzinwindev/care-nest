@@ -1,0 +1,41 @@
+<x-layouts.app title="Booking received">
+    <div class="max-w-2xl mx-auto px-4 py-12">
+        <div class="bg-slate-900/40 border border-slate-800/80 rounded-3xl p-6 sm:p-10">
+            <div class="text-center">
+                @svg('heroicon-o-check-circle', 'w-16 h-16 mx-auto text-emerald-400', ['aria-hidden' => 'true'])
+                <h1 class="text-3xl font-extrabold text-white font-display mt-4">Booking received</h1>
+                <p class="text-slate-300 mt-2">Your time is reserved. You don't need to pay again.</p>
+            </div>
+
+            <dl class="mt-8 divide-y divide-slate-800 border-y border-slate-800 text-sm">
+                @foreach (array_filter([
+                    'Booking number' => '#'.$appointment->id,
+                    'Treatment' => $appointment->service->name,
+                    'Doctor' => $appointment->doctor->display_name,
+                    'When' => $appointment->time_slot->schedule->date->format('l, M d, Y').', '.$appointment->time_slot->time_range,
+                    'Where' => $appointment->time_slot->schedule->branch?->label,
+                    'Amount' => 'THB '.number_format($appointment->payment->amount, 2),
+                ]) as $label => $value)
+                    <div class="flex justify-between gap-6 py-3">
+                        <dt class="text-slate-400">{{ $label }}</dt>
+                        <dd class="font-semibold text-white text-right">{{ $value }}</dd>
+                    </div>
+                @endforeach
+                <div class="flex justify-between gap-6 py-3">
+                    <dt class="text-slate-400">Status</dt>
+                    <dd><x-ui.status-badge :status="$appointment->status" /></dd>
+                </div>
+            </dl>
+
+            @if ($appointment->status === \App\Enums\AppointmentStatus::PENDING)
+                <h2 class="font-bold text-white mt-8">What happens next</h2>
+                <p class="text-sm text-slate-300 mt-2">The clinic checks your payment. When it is approved, the status changes to Confirmed and we email {{ auth()->user()->email }}.</p>
+            @endif
+
+            <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                <x-ui.button :href="route('appointments')" class="flex-1">View my appointments</x-ui.button>
+                <x-ui.button :href="url('/')" variant="secondary" class="flex-1">Back to home</x-ui.button>
+            </div>
+        </div>
+    </div>
+</x-layouts.app>

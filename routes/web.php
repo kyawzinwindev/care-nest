@@ -10,6 +10,7 @@ use App\Livewire\BookingWizard\BookingWizard;
 use App\Livewire\PatientAppointments;
 use App\Livewire\RescheduleAppointment;
 use App\Livewire\UserProfile;
+use App\Models\Appointment;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,9 @@ Route::middleware(['patient.only'])->group(function () {
     Route::get('/', HomeController::class);
     Route::get('/booking', BookingWizard::class)->name('booking');
     Route::get('/appointments', PatientAppointments::class)->name('appointments')->middleware('auth');
+    Route::get('/appointments/{appointment}/booked', fn (Appointment $appointment) => view('booking-confirmed', [
+        'appointment' => $appointment->load(['doctor.user', 'service', 'payment', 'time_slot.schedule.branch']),
+    ]))->name('appointments.booked')->middleware(['auth', 'can:view,appointment']);
     Route::get('/appointments/{appointment}/medical-record', [App\Http\Controllers\MedicalRecordController::class, 'download'])
         ->name('appointments.medical-record')
         ->middleware(['auth', 'verified']);

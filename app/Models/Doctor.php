@@ -30,6 +30,14 @@ class Doctor extends Model
             : 'Dr. '.$this->user->name);
     }
 
+    protected function initials(): Attribute
+    {
+        return Attribute::get(fn () => collect(preg_split('/\s+/', preg_replace('/^dr\.?\s+/i', '', $this->display_name)))
+            ->take(2)
+            ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode(''));
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

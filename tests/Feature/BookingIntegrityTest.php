@@ -189,9 +189,10 @@ class BookingIntegrityTest extends TestCase
     {
         $slot = $this->createSlots()->first();
 
-        $this->wizardAtPayment($slot)->call('submitBooking')->assertHasNoErrors()->assertRedirect('/');
+        $wizard = $this->wizardAtPayment($slot)->call('submitBooking')->assertHasNoErrors();
 
         $appointment = Appointment::sole();
+        $wizard->assertRedirect("/appointments/{$appointment->id}/booked");
         $this->assertSame($slot->id, $appointment->time_slot_id);
         $this->assertSame($this->doctor->id, $appointment->doctor_id);
         $this->assertSame($this->service->id, $appointment->service_id);

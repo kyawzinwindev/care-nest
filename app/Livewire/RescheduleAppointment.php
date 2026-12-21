@@ -25,7 +25,9 @@ class RescheduleAppointment extends Component
         Gate::authorize('reschedule', $appointment);
 
         $this->appointment = $appointment;
-        $this->date = $this->dates->first();
+        // Open on a day with a free time, not on a day that is already full or over.
+        $this->date = app(DoctorAvailability::class)->nextSlot($appointment->doctor_id)?->schedule->date->format('Y-m-d')
+            ?? $this->dates->first()?->format('Y-m-d');
     }
 
     public function getDatesProperty()
