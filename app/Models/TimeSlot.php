@@ -6,6 +6,7 @@ use App\Enums\TimeSlotStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class TimeSlot extends Model
@@ -43,6 +44,14 @@ class TimeSlot extends Model
     public function isBookable(): bool
     {
         return $this->status === TimeSlotStatus::AVAILABLE && $this->startsAt()->isFuture();
+    }
+
+    /**
+     * Every appointment made for this slot. All but one are cancelled.
+     */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
     }
 
     public function appointment(): HasOne

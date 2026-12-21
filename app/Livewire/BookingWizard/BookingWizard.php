@@ -19,6 +19,7 @@ use App\Models\Service;
 use App\Models\TimeSlot;
 use App\Models\User;
 use App\Services\PromptPayQr;
+use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -147,7 +148,9 @@ class BookingWizard extends Component
         return Schedule::where('doctor_id', $this->doctorId)
             ->where('date', '>=', now(config('clinic.timezone'))->format('Y-m-d'))
             ->orderBy('date', 'asc')
-            ->pluck('date');
+            ->pluck('date')
+            ->unique()
+            ->values();
     }
 
     public function getTimeSlotsProperty()
@@ -156,15 +159,10 @@ class BookingWizard extends Component
             return collect();
         }
 
-        $schedule = Schedule::where('doctor_id', $this->doctorId)
-            ->where('date', $this->date)
-            ->first();
-
-        if (!$schedule) {
-            return collect();
-        }
-
-        return TimeSlot::where('schedule_id', $schedule->id)
+        // A doctor may work several shifts on one day.
+        return TimeSlot::whereHas('schedule', fn ($query) => $query
+            ->where('doctor_id', $this->doctorId)
+            ->whereDate('date', Carbon::parse($this->date)))
             ->with('schedule')
             ->orderBy('start_time', 'asc')
             ->get()

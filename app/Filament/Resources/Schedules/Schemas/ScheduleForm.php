@@ -47,7 +47,9 @@ class ScheduleForm
                     ->required(),
 
                 TextInput::make('slot_duration_minutes')
-                    ->numeric()
+                    ->integer()
+                    ->minValue(5)
+                    ->maxValue(240)
                     ->default(30)
                     ->suffix('minutes')
                     ->required(),
