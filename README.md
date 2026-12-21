@@ -1,58 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CareNest
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Online appointment booking for a clinic. Patients book and pay through Livewire pages, and staff
+manage schedules, appointments and payments in a Filament panel at `/admin`.
 
-## About Laravel
+Built with Laravel 13, Livewire 4, Filament 5 and Tailwind CSS. Requires PHP 8.3+ and MySQL 8+.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install && npm run build
+composer dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The seeder creates demo accounts, all with the password `password`, such as `root@carenest.com` and
+`patient.wilson@carenest.com`. It refuses to run in production.
 
-## Contributing
+## Clinic settings
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+These live in `config/clinic.php`.
 
-## Code of Conduct
+| Variable | Purpose | Default |
+|---|---|---|
+| `CLINIC_TIMEZONE` | Decides "today" and whether a slot has started | `Asia/Bangkok` |
+| `CLINIC_PROMPTPAY_ID` | Generates the payment QR code | none |
+| `CLINIC_BANK_NAME`, `CLINIC_BANK_ACCOUNT_NAME`, `CLINIC_BANK_ACCOUNT_NUMBER` | Bank transfer details | none |
+| `CLINIC_MAX_PENDING_BOOKINGS` | Unreviewed bookings allowed per patient | `3` |
+| `CLINIC_CANCELLATION_NOTICE_HOURS` | Notice patients need to cancel a confirmed visit online | `24` |
+| `CLINIC_PENDING_EXPIRY_HOURS` | Cancels unreviewed bookings after this long (`0` is off) | `0` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Patients cannot complete an online booking until a PromptPay ID or bank account is set.
 
-## Security Vulnerabilities
+## Deploying
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Back up the database.
+2. Set `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`,
+   `QUEUE_CONNECTION=database`, the mail settings and the clinic settings.
+3. Run `php artisan migrate --force`. It stops and names the rows if existing data breaks a new rule.
+4. Run `php artisan receipts:secure` once to move old receipts out of public storage.
+5. On a new installation, run `php artisan clinic:create-root`.
+6. Keep `php artisan queue:work` running, and run `php artisan schedule:run` every minute from cron.
 
-## License
+Audit log contents are encrypted with `APP_KEY`. Losing that key makes them unreadable.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Appointment rules
+
+- `pending` can become `confirmed` or `cancelled`; `confirmed` can become `finished` or `cancelled`.
+- `finished` and `cancelled` records cannot be changed.
+- A slot has at most one appointment that is not cancelled. The database enforces this.
+- Status changes go through `AppointmentTransitionService`, which locks the row first.
+
+## Tests
+
+```bash
+composer test
+```
+
+Tests use in-memory SQLite locally. CI runs them on MySQL, because SQLite ignores row locks.

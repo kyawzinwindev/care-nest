@@ -13,6 +13,7 @@ use App\Filament\Widgets\TodayAppointmentsWidget;
 use App\Livewire\BookingWizard\BookingWizard;
 use App\Mail\AppointmentConfirmedMail;
 use App\Models\Appointment;
+use App\Models\Blog;
 use App\Notifications\AppointmentCancelledNotification;
 use App\Services\PaymentApprovalService;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -137,6 +138,22 @@ class OperationsTest extends TestCase
             ->filter(fn (array $query) => str_starts_with($query['query'], 'select * from "time_slots"')
                 || str_starts_with($query['query'], 'select * from `time_slots`'));
         $this->assertLessThanOrEqual(2, $slotQueries->count());
+    }
+
+    public function test_blog_content_is_sanitised_when_shown(): void
+    {
+        Blog::create([
+            'title' => 'Post',
+            'slug' => 'post',
+            'description' => '<p>Safe</p><img src="x" onerror="alert(1)"><script>alert(2)</script>',
+            'user_id' => $this->doctor->user_id,
+        ]);
+
+        $this->get('/blogs/post')
+            ->assertOk()
+            ->assertSee('<p>Safe</p>', false)
+            ->assertDontSee('onerror', false)
+            ->assertDontSee('alert(2)', false);
     }
 
     /**
