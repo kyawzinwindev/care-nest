@@ -111,6 +111,7 @@ class AppointmentForm
                         return \App\Models\Schedule::query()
                             ->where('doctor_id', $doctorId)
                             ->when(! $record, fn ($query) => $query
+                                ->open()
                                 ->whereDate('date', '>=', now(config('clinic.timezone'))->toDateString()))
                             ->orderBy('date')
                             ->orderBy('start_time')

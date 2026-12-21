@@ -105,6 +105,11 @@ class AppointmentPolicy
         return $user->isRoot() && $appointment->status === AppointmentStatus::FINISHED;
     }
 
+    public function reschedule(User $user, Appointment $appointment): bool
+    {
+        return $this->cancel($user, $appointment);
+    }
+
     /**
      * Determine whether the user can cancel the appointment.
      */

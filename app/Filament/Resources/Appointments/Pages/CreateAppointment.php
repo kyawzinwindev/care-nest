@@ -58,10 +58,11 @@ class CreateAppointment extends CreateRecord
         // The page transaction holds this lock until the appointment has been saved.
         $timeSlot = TimeSlot::whereKey($timeSlotId)->lockForUpdate()->first();
 
-        if ($timeSlot?->status !== TimeSlotStatus::AVAILABLE) {
+        // Staff may use a slot that has started, for example for a walk-in, but not on a closed day.
+        if ($timeSlot?->status !== TimeSlotStatus::AVAILABLE || $timeSlot->schedule->isClosed()) {
             Notification::make()
-                ->title('Time slot already booked')
-                ->body('This time slot has just been booked by another user. Please select a different time slot.')
+                ->title('Time slot not available')
+                ->body('This time slot was just booked, or the doctor is away. Please select a different time slot.')
                 ->danger()
                 ->persistent()
                 ->send();

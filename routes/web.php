@@ -7,6 +7,7 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\BookingWizard\BookingWizard;
 use App\Livewire\PatientAppointments;
+use App\Livewire\RescheduleAppointment;
 use App\Livewire\UserProfile;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ Route::middleware(['patient.only'])->group(function () {
     Route::get('/appointments/{appointment}/medical-record', [App\Http\Controllers\MedicalRecordController::class, 'download'])
         ->name('appointments.medical-record')
         ->middleware(['auth', 'verified']);
+    Route::get('/appointments/{appointment}/reschedule', RescheduleAppointment::class)->name('appointments.reschedule')->middleware('auth');
     Route::get('/profile', UserProfile::class)->name('profile')->middleware('auth');
     Route::get('/blogs', [App\Http\Controllers\BlogController::class, 'index'])->name('blogs.index');
     Route::get('/blogs/{slug}', [App\Http\Controllers\BlogController::class, 'show'])->name('blogs.show');

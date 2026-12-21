@@ -43,7 +43,8 @@ class TimeSlot extends Model
 
     public function isBookable(): bool
     {
-        return $this->status === TimeSlotStatus::AVAILABLE && $this->startsAt()->isFuture();
+        return $this->status === TimeSlotStatus::AVAILABLE && $this->startsAt()->isFuture()
+            && ! $this->schedule->isClosed();
     }
 
     /**

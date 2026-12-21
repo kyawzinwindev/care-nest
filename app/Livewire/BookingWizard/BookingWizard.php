@@ -14,12 +14,11 @@ use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Payment;
-use App\Models\Schedule;
 use App\Models\Service;
 use App\Models\TimeSlot;
 use App\Models\User;
+use App\Services\DoctorAvailability;
 use App\Services\PromptPayQr;
-use Carbon\Carbon;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
@@ -145,13 +144,8 @@ class BookingWizard extends Component
         if (!$this->doctorId) {
             return collect();
         }
-        // Return distinct dates of future schedules for this doctor
-        return Schedule::where('doctor_id', $this->doctorId)
-            ->where('date', '>=', now(config('clinic.timezone'))->format('Y-m-d'))
-            ->orderBy('date', 'asc')
-            ->pluck('date')
-            ->unique()
-            ->values();
+
+        return app(DoctorAvailability::class)->dates($this->doctorId);
     }
 
     public function getTimeSlotsProperty()
@@ -160,15 +154,7 @@ class BookingWizard extends Component
             return collect();
         }
 
-        // A doctor may work several shifts on one day.
-        return TimeSlot::whereHas('schedule', fn ($query) => $query
-            ->where('doctor_id', $this->doctorId)
-            ->whereDate('date', Carbon::parse($this->date)))
-            ->with('schedule')
-            ->orderBy('start_time', 'asc')
-            ->get()
-            ->filter(fn (TimeSlot $slot) => $slot->startsAt()->isFuture())
-            ->values();
+        return app(DoctorAvailability::class)->slots($this->doctorId, $this->date);
     }
 
     public function getSelectedTimeSlotProperty()

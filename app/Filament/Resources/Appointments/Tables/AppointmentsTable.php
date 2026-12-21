@@ -4,6 +4,13 @@ namespace App\Filament\Resources\Appointments\Tables;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
+use App\Exceptions\BookingUnavailable;
+use App\Models\Appointment;
+use App\Services\AppointmentRescheduleService;
+use App\Services\DoctorAvailability;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use App\Enums\TimeSlotStatus;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -85,6 +92,36 @@ class AppointmentsTable
             ])
             ->actions([
                 EditAction::make(),
+                Action::make('reschedule')
+                    ->icon('heroicon-o-calendar')
+                    ->visible(fn (Appointment $record): bool => in_array($record->status, [AppointmentStatus::PENDING, AppointmentStatus::CONFIRMED])
+                        && auth()->user()->can('reschedule', $record))
+                    ->schema([
+                        Select::make('date')
+                            ->options(fn (Appointment $record) => app(DoctorAvailability::class)
+                                ->dates($record->doctor_id)
+                                ->mapWithKeys(fn ($date) => [$date->format('Y-m-d') => $date->format('D, M d, Y')]))
+                            ->live()
+                            ->afterStateUpdated(fn (Set $set) => $set('time_slot_id', null))
+                            ->required(),
+                        Select::make('time_slot_id')
+                            ->label('Time')
+                            ->options(fn (Get $get, Appointment $record) => $get('date')
+                                ? app(DoctorAvailability::class)
+                                    ->slots($record->doctor_id, $get('date'))
+                                    ->filter(fn ($slot) => $slot->isBookable())
+                                    ->mapWithKeys(fn ($slot) => [$slot->id => substr($slot->start_time, 0, 5)])
+                                : [])
+                            ->required(),
+                    ])
+                    ->action(function (Appointment $record, array $data) {
+                        try {
+                            app(AppointmentRescheduleService::class)->reschedule($record, (int) $data['time_slot_id']);
+                            Notification::make()->title('Appointment rescheduled')->success()->send();
+                        } catch (BookingUnavailable $e) {
+                            Notification::make()->title('Not rescheduled')->body($e->getMessage())->danger()->send();
+                        }
+                    }),
                 Action::make('cancel')
                     ->label('Cancel')
                     ->color('danger')
