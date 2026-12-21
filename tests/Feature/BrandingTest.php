@@ -84,6 +84,13 @@ class BrandingTest extends TestCase
         $this->assertCount(1, app(DoctorAvailability::class)->soonest(1));
     }
 
+    public function test_the_hero_illustration_is_decorative_and_can_be_paused(): void
+    {
+        $this->get('/')
+            ->assertSee('<svg viewBox="0 30 440 500" class="block w-full h-auto" aria-hidden="true"', false)
+            ->assertSee('aria-label="Pause animation"', false);
+    }
+
     public function test_the_hero_shows_no_times_while_online_booking_is_closed(): void
     {
         $this->createSlots();

@@ -1,6 +1,6 @@
 <x-layouts.app>
     <section class="bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-12 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
                 <p class="text-sm font-semibold text-teal-700 mb-4">Online clinic appointments</p>
 
@@ -29,21 +29,25 @@
                 @endif
             </div>
 
-            @if ($openings->isNotEmpty() || $doctors->isNotEmpty())
-                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-7">
-                    <h2 class="text-xl font-bold text-slate-900 font-display">{{ $openings->isNotEmpty() ? 'Next available doctors' : 'Meet our doctors' }}</h2>
-                    <p class="text-sm text-slate-600 mt-1 mb-5">{{ $openings->isNotEmpty() ? 'Choose one to see treatments in that specialty.' : 'Choose one to see treatments and prices.' }}</p>
+            <div class="w-full max-w-md lg:max-w-sm mx-auto">
+                <x-clinic-illustration />
 
-                    <ul class="space-y-3">
-                        @foreach ($openings as $opening)
-                            <x-doctor-row :doctor="$opening->schedule->doctor" :slot-time="$opening->startsAt()" />
-                        @endforeach
-                        @foreach ($doctors as $doctor)
-                            <x-doctor-row :doctor="$doctor" />
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+                @if ($openings->isNotEmpty() || $doctors->isNotEmpty())
+                    <div class="relative -mt-16 mx-3 sm:mx-6 rounded-2xl bg-white border border-slate-200 shadow-lg p-4 sm:p-5">
+                        <h2 class="text-lg font-bold text-slate-900 font-display">{{ $openings->isNotEmpty() ? 'Next available doctors' : 'Meet our doctors' }}</h2>
+                        <p class="text-sm text-slate-600 mt-0.5 mb-4">{{ $openings->isNotEmpty() ? 'Choose one to see treatments in that specialty.' : 'Choose one to see treatments and prices.' }}</p>
+
+                        <ul class="space-y-2">
+                            @foreach ($openings as $opening)
+                                <x-doctor-row :doctor="$opening->schedule->doctor" :slot-time="$opening->startsAt()" />
+                            @endforeach
+                            @foreach ($doctors as $doctor)
+                                <x-doctor-row :doctor="$doctor" />
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </div>
         </div>
     </section>
 
