@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Services\Tables;
 
+use App\Models\Service;
 use App\Enums\Specialization;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -23,11 +24,9 @@ class ServicesTable
             ->columns([
                 TextColumn::make('id')->label('ID')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make("name")
-                    ->searchable(),
-                TextColumn::make("description")
-                    ->limit(40)
-                    ->tooltip(fn($state): string => $state)
-                    ->searchable(),
+                    ->description(fn (Service $record) => str($record->description)->limit(60))
+                    ->wrap()
+                    ->searchable(['name', 'description']),
                 TextColumn::make('price')->money('THB')->sortable(),
                 TextColumn::make("specialization")
                     ->label("Specialization")

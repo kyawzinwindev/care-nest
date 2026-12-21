@@ -145,6 +145,37 @@ class BookingExperienceTest extends TestCase
         Storage::disk('local')->assertExists(Appointment::sole()->payment->screenshot);
     }
 
+    public function test_a_rejected_file_is_dropped_and_does_not_block_the_booking(): void
+    {
+        $slot = $this->createSlots()->first();
+        $this->actingAs($this->createPatient());
+
+        $wizard = $this->wizardAtPayment($slot->id);
+        $wizard->call('submitBooking')->assertHasErrors('screenshot')->assertSee('The receipt field is required.');
+        $wizard->set('screenshot', UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf'))
+            ->assertHasErrors('screenshot')
+            ->assertSet('screenshot', null);
+
+        config(['clinic.demo_mode' => true]);
+        $wizard->set('useSampleReceipt', true)->assertHasNoErrors()->call('submitBooking')->assertHasNoErrors();
+        $this->assertSame(1, Appointment::count());
+    }
+
+    /**
+     * Livewire puts back the state a button had before an upload, so a button that starts disabled stays disabled.
+     */
+    public function test_the_complete_button_starts_enabled_and_the_loading_message_hidden(): void
+    {
+        $slot = $this->createSlots()->first();
+        $this->actingAs($this->createPatient());
+        $html = $this->wizardAtPayment($slot->id)->html();
+
+        preg_match('/<button[^>]*wire:click="submitBooking"[^>]*>|<button[^>]*wire:target="submitBooking[^>]*>/', $html, $button);
+        $this->assertNotEmpty($button);
+        $this->assertDoesNotMatchRegularExpression('/\sdisabled(=|\s|>)/', $button[0]);
+        $this->assertMatchesRegularExpression('/wire:loading\.delay[^>]*style="display: none"/', $html);
+    }
+
     public function test_the_sample_receipt_is_refused_outside_demo_mode_and_in_production(): void
     {
         $slot = $this->createSlots()->first();

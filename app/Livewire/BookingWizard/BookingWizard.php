@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Session;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -521,9 +522,26 @@ class BookingWizard extends Component
 
     public function updatedScreenshot(): void
     {
-        if ($this->screenshot) {
-            $this->validate($this->receiptRules());
+        $this->useSampleReceipt = false;
+
+        if (! $this->screenshot) {
+            return;
         }
+
+        try {
+            $this->validate($this->receiptRules());
+        } catch (ValidationException $e) {
+            // Do not keep a file that cannot be used.
+            $this->reset('screenshot');
+
+            throw $e;
+        }
+    }
+
+    public function updatedUseSampleReceipt(): void
+    {
+        $this->reset('screenshot');
+        $this->resetErrorBag('screenshot');
     }
 
     /**

@@ -52,7 +52,7 @@
                     @svg('heroicon-o-photo', 'w-10 h-10 mx-auto text-slate-400 mb-2', ['aria-hidden' => 'true'])
                     <span class="block text-sm text-slate-200"><span class="font-semibold text-cyan-300">Choose a picture</span> of your receipt, or drop it here</span>
                     <span class="block text-xs text-slate-400 mt-1">PNG, JPG or GIF, up to 5 MB</span>
-                    <input x-ref="file" id="screenshot-upload" wire:model="screenshot" type="file" accept="image/*" class="sr-only" @error('screenshot') aria-invalid="true" aria-describedby="screenshot-error" @enderror>
+                    <input x-ref="file" x-on:click="$el.value = null" id="screenshot-upload" wire:model="screenshot" type="file" accept="image/*" class="sr-only" @error('screenshot') aria-invalid="true" aria-describedby="screenshot-error" @enderror>
                 </label>
                 <p wire:loading.flex wire:target="screenshot" role="status" class="mt-3 items-center gap-2 text-sm text-slate-300"><x-ui.spinner /> Uploading...</p>
                 <x-ui.error name="screenshot" id="screenshot-error" />
@@ -68,7 +68,8 @@
 
         <div class="space-y-4">
             @include('livewire.booking.summary')
-            <x-ui.button wire:click="submitBooking" loading="submitBooking, screenshot" loading-text="Please wait..." :disabled="! $screenshot && ! ($demo && $useSampleReceipt)" class="w-full">Complete booking</x-ui.button>
+            {{-- Never disabled by the server: Livewire would restore that state after an upload finishes. --}}
+            <x-ui.button wire:click="submitBooking" loading="submitBooking, screenshot" loading-text="Please wait..." class="w-full">Complete booking</x-ui.button>
             <p class="text-xs text-slate-400 text-center">The clinic checks your receipt, then confirms your visit.</p>
         </div>
     </div>

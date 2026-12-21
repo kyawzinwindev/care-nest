@@ -26,7 +26,7 @@
             </ol>
         </nav>
 
-        <div wire:loading.delay.long.flex wire:target.except="screenshot, submitBooking" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-800 border border-slate-700 text-sm text-slate-100 shadow-xl">
+        <div wire:loading.delay.long.flex wire:target="selectSpecialization, selectService, selectDoctor, selectTimeSlot, goToStep, startOver, date, isLogin" style="display: none" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-800 border border-slate-700 text-sm text-slate-100 shadow-xl">
             <x-ui.spinner /> Loading...
         </div>
 
