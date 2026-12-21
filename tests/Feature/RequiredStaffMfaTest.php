@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Models\User;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,16 +16,15 @@ class RequiredStaffMfaTest extends TestCase
 
     /**
      * Filament reads this setting while registering routes, so it must be set before booting.
+     * It is set in the config, because a value in .env would replace an environment variable.
      */
     public function createApplication()
     {
-        $_SERVER['CLINIC_REQUIRE_STAFF_MFA'] = 'true';
+        $app = require Application::inferBasePath().'/bootstrap/app.php';
+        $app->afterBootstrapping(LoadConfiguration::class, fn () => $app['config']->set('clinic.require_staff_mfa', true));
+        $app->make(Kernel::class)->bootstrap();
 
-        try {
-            return parent::createApplication();
-        } finally {
-            unset($_SERVER['CLINIC_REQUIRE_STAFF_MFA']);
-        }
+        return $app;
     }
 
     public function test_staff_must_set_up_a_second_factor_when_it_is_compulsory(): void
