@@ -15,6 +15,9 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <x-ui.field label="Full name" name="name" autocomplete="name" required />
                         <x-ui.field label="Email address" name="email" type="email" hint="You will need to confirm a new address" autocomplete="email" required />
+                        <div class="sm:col-span-2" x-show="$wire.email.trim().toLowerCase() !== @js(auth()->user()->email)" x-cloak>
+                            <x-ui.field label="Current password" name="emailPassword" type="password" hint="Needed to change your email address" autocomplete="current-password" />
+                        </div>
                         <x-ui.field label="Date of birth" name="dob" type="date" wrapper="sm:col-span-2" autocomplete="bday" required />
                         <x-ui.field label="Weight (kg)" name="weight" type="number" step="0.1" inputmode="decimal" required />
                         <x-ui.field label="Height (cm)" name="height" type="number" step="0.1" inputmode="decimal" required />

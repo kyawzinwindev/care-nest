@@ -2,6 +2,10 @@
 @php($appointment = $payment->appointment)
 
 <div style="display: grid; gap: 1rem;">
+    @if ($warning ?? null)
+        <p role="alert" style="padding: .75rem 1rem; border-radius: .5rem; background: #fef3c7; color: #78350f; font-size: .875rem; font-weight: 600; text-align: left;">{{ $warning }}</p>
+    @endif
+
     <dl style="display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; font-size: .875rem; text-align: left;">
         <dt style="opacity: .75;">Amount due</dt>
         <dd style="font-weight: 700; font-size: 1.25rem;">THB {{ number_format($payment->amount, 2) }}</dd>

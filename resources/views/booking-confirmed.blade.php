@@ -1,10 +1,19 @@
-<x-layouts.app title="Booking received">
+@php
+    [$title, $message, $icon, $color] = match ($appointment->status) {
+        \App\Enums\AppointmentStatus::PENDING => ['Booking received', "Your time is reserved. You don't need to pay again.", 'heroicon-o-check-circle', 'text-emerald-600'],
+        \App\Enums\AppointmentStatus::CONFIRMED => ['Booking confirmed', 'The clinic is expecting you.', 'heroicon-o-check-circle', 'text-emerald-600'],
+        \App\Enums\AppointmentStatus::CANCELLED => ['Booking cancelled', 'This visit is not going ahead, and its time is no longer reserved.', 'heroicon-o-x-circle', 'text-rose-700'],
+        \App\Enums\AppointmentStatus::FINISHED => ['Visit finished', 'Your medical record is in My appointments.', 'heroicon-o-check-circle', 'text-emerald-600'],
+    };
+@endphp
+
+<x-layouts.app :title="$title">
     <div class="max-w-2xl mx-auto px-4 py-12">
         <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10">
             <div class="text-center">
-                @svg('heroicon-o-check-circle', 'w-16 h-16 mx-auto text-emerald-600', ['aria-hidden' => 'true'])
-                <h1 class="text-3xl font-extrabold text-slate-900 font-display mt-4">Booking received</h1>
-                <p class="text-slate-700 mt-2">Your time is reserved. You don't need to pay again.</p>
+                @svg($icon, 'w-16 h-16 mx-auto '.$color, ['aria-hidden' => 'true'])
+                <h1 class="text-3xl font-extrabold text-slate-900 font-display mt-4">{{ $title }}</h1>
+                <p class="text-slate-700 mt-2">{{ $message }}</p>
             </div>
 
             <dl class="mt-8 divide-y divide-slate-200 border-y border-slate-200 text-sm">

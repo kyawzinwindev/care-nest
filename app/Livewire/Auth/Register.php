@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Livewire\Concerns\ThrottlesLogins;
 use App\Enums\Role;
 use App\Models\Patient;
 use App\Models\User;
@@ -13,6 +14,8 @@ use Livewire\Component;
 
 class Register extends Component
 {
+    use ThrottlesLogins;
+
     public string $name = '';
     public string $email = '';
     public string $password = '';
@@ -20,17 +23,20 @@ class Register extends Component
     public string $weight = '';
     public string $height = '';
 
-    protected array $rules = [
-        'name' => 'required|string|max:255',
-        'email' => 'required|string|email|max:255|unique:users',
-        'password' => 'required|string|min:8',
-        'dob' => 'required|date|before:today',
-        'weight' => 'required|numeric|min:1|max:500',
-        'height' => 'required|numeric|min:1|max:300',
-    ];
+    protected function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+            ...Patient::detailRules(),
+        ];
+    }
 
     public function register()
     {
+        $this->throttleRegistration('email');
+        $this->email = User::normalizeEmail($this->email);
         $this->validate();
 
         $user = DB::transaction(function () {

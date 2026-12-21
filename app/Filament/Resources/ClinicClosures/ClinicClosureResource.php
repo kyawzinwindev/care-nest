@@ -29,6 +29,10 @@ class ClinicClosureResource extends Resource
 
     protected static ?string $pluralModelLabel = 'holidays and leave';
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $navigationLabel = 'Holidays and leave';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::NoSymbol;
 
     protected static string|UnitEnum|null $navigationGroup = 'Daily work';

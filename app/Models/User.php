@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-
+use App\Enums\AppointmentStatus;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Str;
 use App\Enums\Role;
 use App\Policies\UserPolicy;
 use Database\Factories\UserFactory;
@@ -46,6 +48,30 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         ];
     }
 
+    /**
+     * Emails are stored in lower case, so one address cannot belong to two accounts.
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::set(fn (string $value) => self::normalizeEmail($value));
+    }
+
+    public static function normalizeEmail(string $email): string
+    {
+        return Str::lower(trim($email));
+    }
+
+    #[Override]
+    protected static function booted(): void
+    {
+        // Whoever changes an address, the new one still has to be confirmed.
+        static::updating(function (self $user) {
+            if ($user->isDirty('email') && ! $user->isDirty('email_verified_at')) {
+                $user->email_verified_at = null;
+            }
+        });
+    }
+
     #[Override]
     public function canAccessPanel(Panel $panel): bool
     {
@@ -60,6 +86,15 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function sendEmailVerificationNotification(): void
     {
         rescue(fn () => parent::sendEmailVerificationNotification());
+    }
+
+    /**
+     * A mail outage must not reveal who has an account, or end in an error page.
+     */
+    #[Override]
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
+    {
+        rescue(fn () => parent::sendPasswordResetNotification($token));
     }
 
     public function getAppAuthenticationSecret(): ?string
@@ -91,6 +126,31 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function saveAppAuthenticationRecoveryCodes(#[SensitiveParameter] ?array $codes): void
     {
         $this->forceFill(['app_authentication_recovery_codes' => $codes])->save();
+    }
+
+    /**
+     * Why this person cannot change to another role, or null when they can.
+     */
+    public function roleChangeProblem(): ?string
+    {
+        $open = $this->doctor?->appointments()->whereIn('status', AppointmentStatus::open())->count();
+
+        return $open
+            ? "This doctor still has {$open} open appointment(s). Finish or cancel them first."
+            : null;
+    }
+
+    /**
+     * Why this account must be kept, or null when it can be deleted.
+     */
+    public function deletionProblem(): ?string
+    {
+        return match (true) {
+            (bool) $this->patient?->appointment()->withTrashed()->exists() => 'This patient has appointments, and their medical and payment records must be kept.',
+            (bool) $this->doctor?->appointments()->withTrashed()->exists() => 'This doctor has appointments, and those medical records must be kept.',
+            (bool) $this->doctor?->schedule()->exists() => 'This doctor still has schedules. Delete those first.',
+            default => null,
+        };
     }
 
     public function isRoot(): bool

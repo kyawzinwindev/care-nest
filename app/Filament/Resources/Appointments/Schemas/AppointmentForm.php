@@ -48,8 +48,17 @@ class AppointmentForm
                                 ->all())
                             ->createOptionForm([
                                 TextInput::make('name')->required()->maxLength(255),
-                                TextInput::make('phone')->tel()->required()->maxLength(30),
-                                DatePicker::make('dob')->label('Date of birth')->before('today')->required(),
+                                TextInput::make('phone')->tel()->required()->maxLength(30)
+                                    ->live(onBlur: true)
+                                    ->helperText(fn (?string $state) => self::sharedPhoneHint($state))
+                                    ->rules([
+                                        fn (Get $get) => function (string $attribute, $value, \Closure $fail) use ($get) {
+                                            if (Patient::where('phone', $value)->where('name', $get('name'))->whereDate('dob', $get('dob'))->exists()) {
+                                                $fail('This patient is already on file. Close this window and choose them from the list.');
+                                            }
+                                        },
+                                    ]),
+                                DatePicker::make('dob')->label('Date of birth')->after('1900-01-01')->before('today')->required(),
                             ])
                             ->createOptionModalHeading('New walk-in patient (no account)')
                             ->searchable()
@@ -212,6 +221,7 @@ class AppointmentForm
                             ->label('Amount')
                             ->numeric()
                             ->minValue(0)
+                            ->maxValue(Payment::MAX_AMOUNT)
                             ->prefix('THB')
                             ->helperText('Filled in from the treatment price.')
                             ->required(),
@@ -233,6 +243,7 @@ class AppointmentForm
                         Textarea::make('prescription')
                             ->label('Prescription / Clinical Notes')
                             ->rows(5)
+                            ->maxLength(10000)
                             ->placeholder('Enter prescription details, dosage, and patient advice...')
                             ->required(fn (Get $get) => $get('status') === AppointmentStatus::FINISHED->value)
                             ->disabled(function ($record) {
@@ -248,9 +259,9 @@ class AppointmentForm
                             ->dehydrated(fn ($component) => ! $component->isDisabled()),
                         Select::make('status')
                             ->label('Appointment Status')
-                            ->helperText('A visit can be confirmed once its payment is approved. Finished and cancelled are final.')
+                            ->helperText('A visit can be confirmed once its payment is approved. The doctor finishes it from the day of the visit, with notes. Finished and cancelled are final.')
                             ->options(fn ($record) => $record
-                                ? collect([$record->status, ...$record->status->allowedTransitions()])
+                                ? collect([$record->status, ...self::possibleStatuses($record)])
                                     ->mapWithKeys(fn (AppointmentStatus $status) => [$status->value => $status->label()])
                                     ->all()
                                 : AppointmentStatus::options())
@@ -281,6 +292,32 @@ class AppointmentForm
                     ])
                     ->visible(fn ($record) => $record !== null),
             ]);
+    }
+
+    /**
+     * @return array<int, AppointmentStatus>
+     */
+    private static function possibleStatuses(Appointment $appointment): array
+    {
+        $dayHasCome = $appointment->time_slot->schedule->date->format('Y-m-d') <= now(config('clinic.timezone'))->format('Y-m-d');
+
+        // Finishing needs clinical notes, and only the doctor can write those.
+        $canFinish = $dayHasCome && (auth()->user()->role === Role::DOCTOR || filled($appointment->prescription));
+
+        return array_filter(
+            $appointment->status->allowedTransitions(),
+            fn (AppointmentStatus $status) => $status !== AppointmentStatus::FINISHED || $canFinish,
+        );
+    }
+
+    /**
+     * Families often share a phone, so this only informs.
+     */
+    private static function sharedPhoneHint(?string $phone): ?string
+    {
+        $names = filled($phone) ? Patient::with('user')->where('phone', $phone)->limit(3)->get()->pluck('display_name') : collect();
+
+        return $names->isNotEmpty() ? 'Already used by '.$names->implode(', ').'.' : null;
     }
 
     private static function patientLabel(Patient $patient): string

@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Schedules\Pages;
 
 use App\Filament\Resources\Schedules\ScheduleResource;
-use App\Filament\Resources\Schedules\Concerns\PreventsOverlaps;
+use App\Filament\Resources\Schedules\Concerns\ChecksSchedule;
 use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
 use Filament\Resources\Pages\EditRecord;
@@ -11,7 +11,7 @@ use Override;
 
 class EditSchedule extends EditRecord
 {
-    use PreventsOverlaps;
+    use ChecksSchedule;
 
     protected static string $resource = ScheduleResource::class;
 
@@ -29,7 +29,7 @@ class EditSchedule extends EditRecord
             throw (new Halt)->rollBackDatabaseTransaction();
         }
 
-        $this->haltIfOverlapping((clone $this->getRecord())->fill($data));
+        $this->haltIfUnusable((clone $this->getRecord())->fill($data));
 
         return $data;
     }

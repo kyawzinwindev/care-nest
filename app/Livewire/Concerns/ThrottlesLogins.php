@@ -12,6 +12,24 @@ use Illuminate\Validation\ValidationException;
 trait ThrottlesLogins
 {
     /**
+     * Limit sign-ups from one address, because each try can reveal whether an email has an account.
+     *
+     * @throws ValidationException
+     */
+    protected function throttleRegistration(string $field): void
+    {
+        $key = 'register:'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($key, 20)) {
+            throw ValidationException::withMessages([
+                $field => 'Too many attempts. Please try again in a few minutes.',
+            ]);
+        }
+
+        RateLimiter::hit($key, 600);
+    }
+
+    /**
      * Attempt a patient login, reporting failures against the given form field.
      *
      * Staff are sent to the panel's own login, because only that one asks for their second factor.
@@ -22,9 +40,11 @@ trait ThrottlesLogins
      */
     protected function attemptLogin(string $email, string $password, string $field): bool
     {
+        $email = User::normalizeEmail($email);
+
         // Per account and address, plus a looser limit for one address trying many accounts.
         $limits = [
-            'login:'.Str::transliterate(Str::lower($email)).'|'.request()->ip() => 5,
+            'login:'.Str::transliterate($email).'|'.request()->ip() => 5,
             'login-ip:'.request()->ip() => 30,
         ];
 

@@ -112,6 +112,30 @@ class Schedule extends Model
             ->exists();
     }
 
+    /**
+     * Why patients could never use this schedule, or null when it is fine to save.
+     */
+    public function problem(): ?string
+    {
+        $minutes = Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time));
+
+        return match (true) {
+            $this->isDirty('date') && $this->date->format('Y-m-d') < now(config('clinic.timezone'))->format('Y-m-d') => 'This date has already passed. Please choose today or later.',
+            $minutes < $this->slot_duration_minutes => 'Each visit is longer than these hours, so there would be no times to book.',
+            $this->isDirty(['date', 'doctor_id']) && $this->fallsInClosure() => 'The clinic is closed or the doctor is on leave that day. Remove the holiday or leave first.',
+            $this->overlapsAnother() => 'This doctor already has a schedule during these hours.',
+            default => null,
+        };
+    }
+
+    private function fallsInClosure(): bool
+    {
+        return ClinicClosure::whereDate('starts_on', '<=', $this->date)
+            ->whereDate('ends_on', '>=', $this->date)
+            ->where(fn (Builder $query) => $query->whereNull('doctor_id')->orWhere('doctor_id', $this->doctor_id))
+            ->exists();
+    }
+
     public function overlapsAnother(): bool
     {
         return self::where('doctor_id', $this->doctor_id)
@@ -119,7 +143,9 @@ class Schedule extends Model
             ->whereKeyNot($this->getKey() ?? 0)
             ->whereTime('start_time', '<', Carbon::parse($this->end_time)->format('H:i:s'))
             ->whereTime('end_time', '>', Carbon::parse($this->start_time)->format('H:i:s'))
-            ->exists();
+            // A locking read sees schedules saved while this one was waiting.
+            ->lockForUpdate()
+            ->first(['id']) !== null;
     }
 
     public function generateTimeSlots(): void

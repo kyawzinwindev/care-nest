@@ -10,8 +10,13 @@ class UserPolicy
     /**
      * Perform pre-authorization checks.
      */
-    public function before(User $user, string $ability): ?bool
+    public function before(User $user, string $ability, mixed $model = null): ?bool
     {
+        // Nobody deletes themselves, so there is always a root user left.
+        if (in_array($ability, ['delete', 'forceDelete']) && $model instanceof User && $model->is($user)) {
+            return false;
+        }
+
         if ($user->role === Role::ROOT) {
             return true;
         }

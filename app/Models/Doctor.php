@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
+use Illuminate\Database\Eloquent\Builder;
 use App\Enums\Specialization;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +25,14 @@ class Doctor extends Model
     /**
      * The name with exactly one title, whether or not staff typed "Dr." in the account name.
      */
+    /**
+     * Leave out people who no longer have the doctor role.
+     */
+    public function scopePracticing(Builder $query): void
+    {
+        $query->whereHas('user', fn (Builder $query) => $query->where('role', Role::DOCTOR));
+    }
+
     protected function displayName(): Attribute
     {
         return Attribute::get(fn () => preg_match('/^dr\b/i', $this->user->name)

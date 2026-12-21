@@ -38,6 +38,8 @@ class BookingWizard extends Component
 {
     use ThrottlesLogins, WithFileUploads;
 
+    private const BUSY = 'You already have another visit at this time. Please choose another time.';
+
     // Choices are kept in the session, so a refresh or signing in does not lose them.
     #[Session]
     public int $step = 1;
@@ -89,7 +91,8 @@ class BookingWizard extends Component
         }
 
         // Links from the home page choose a specialty.
-        $requested = Specialization::tryFrom((string) request()->query('specialization'));
+        $requested = request()->query('specialization');
+        $requested = is_string($requested) ? Specialization::tryFrom($requested) : null;
 
         if ($requested && $requested->value !== $this->specialization) {
             $this->startOver();
@@ -124,7 +127,7 @@ class BookingWizard extends Component
             $this->isClosed, ! $this->serviceId => 1,
             ! $this->doctorId => 2,
             ! $this->timeSlotId => 3,
-            ! $hasDetails => 4,
+            ! $hasDetails, $this->hasReachedPendingLimit => 4,
             default => 5,
         }));
     }
@@ -183,7 +186,8 @@ class BookingWizard extends Component
             return collect();
         }
         // Doctors with matching specialization who offer the selected service
-        return Doctor::where('specialization', $this->specialization)
+        return Doctor::practicing()
+            ->where('specialization', $this->specialization)
             ->whereHas('services', fn ($query) => $query->whereKey($this->serviceId))
             ->with('user')
             ->get();
@@ -231,6 +235,14 @@ class BookingWizard extends Component
 
     public function selectSpecialization($value)
     {
+        if (! Specialization::tryFrom($value)) {
+            return;
+        }
+
+        if ($value !== $this->specialization) {
+            $this->discardReceipt();
+        }
+
         $this->specialization = $value;
         $this->serviceId = null;
         $this->doctorId = null;
@@ -240,6 +252,11 @@ class BookingWizard extends Component
 
     public function selectService($id)
     {
+        // A receipt shows the price of one treatment.
+        if ($id !== $this->serviceId) {
+            $this->discardReceipt();
+        }
+
         $this->serviceId = $id;
         $this->doctorId = null;
         $this->date = null;
@@ -280,8 +297,10 @@ class BookingWizard extends Component
 
     public function goToStep($targetStep)
     {
+        $targetStep = (int) $targetStep;
+
         if ($targetStep < $this->step) {
-            $this->step = max(1, (int) $targetStep);
+            $this->step = max(1, $targetStep);
             $this->resetErrorBag();
             $this->dispatch('wizard-step-changed');
 
@@ -324,7 +343,14 @@ class BookingWizard extends Component
                 return;
             }
 
-            if (! $canContinue) {
+            if (! $canContinue || $this->hasReachedPendingLimit) {
+                return;
+            }
+
+            // Find out before the patient pays, not after.
+            if ($problem = $this->slotProblem($this->selectedTimeSlot)) {
+                $this->returnToSlotSelection($problem);
+
                 return;
             }
         }
@@ -340,11 +366,7 @@ class BookingWizard extends Component
      */
     protected function handleStep4Validation(): bool
     {
-        $detailRules = [
-            'dob' => 'required|date|before:today',
-            'weight' => 'required|numeric|min:1|max:500',
-            'height' => 'required|numeric|min:1|max:300',
-        ];
+        $detailRules = Patient::detailRules();
 
         if (Auth::check()) {
             $this->validate($detailRules);
@@ -361,6 +383,9 @@ class BookingWizard extends Component
             $this->reset('loginPassword');
             $this->loadPatientDetails();
         } else {
+            $this->throttleRegistration('registerEmail');
+            $this->registerEmail = User::normalizeEmail($this->registerEmail);
+
             $this->validate([
                 'registerName' => 'required|string|max:255',
                 'registerEmail' => 'required|email|max:255|unique:users,email',
@@ -432,12 +457,15 @@ class BookingWizard extends Component
 
         try {
             $appointment = DB::transaction(function () use (&$screenshotPath, $useSample) {
+                // Lock the patient first, so their parallel requests cannot slip past the checks below together.
+                Patient::where('user_id', Auth::id())->lockForUpdate()->first();
+
                 $timeSlot = TimeSlot::where('id', $this->timeSlotId)
                     ->lockForUpdate()
                     ->first();
 
-                if (!$timeSlot?->isBookable()) {
-                    throw new BookingUnavailable('This time slot is no longer available. Please choose another.');
+                if ($problem = $this->slotProblem($timeSlot)) {
+                    throw new BookingUnavailable($problem);
                 }
 
                 // Livewire properties can be changed by the browser, so the doctor comes
@@ -445,7 +473,7 @@ class BookingWizard extends Component
                 $doctor = $timeSlot->schedule->doctor;
                 $service = $doctor->services()->whereKey($this->serviceId)->first();
 
-                if ($doctor->id !== $this->doctorId || !$service) {
+                if ($doctor->id !== $this->doctorId || !$service || $doctor->user->role !== Role::DOCTOR) {
                     throw new BookingUnavailable('This time slot does not match the selected doctor and service. Please choose again.');
                 }
 
@@ -467,14 +495,11 @@ class BookingWizard extends Component
                     ]);
                 }
 
-                // Lock the patient so parallel requests cannot slip past the limit together.
-                Patient::whereKey($patient->id)->lockForUpdate()->first();
+                if ($patient->isBusyDuring($timeSlot)) {
+                    throw new BookingUnavailable(self::BUSY);
+                }
 
-                $pending = Appointment::where('patient_id', $patient->id)
-                    ->where('status', AppointmentStatus::PENDING)
-                    ->count();
-
-                if ($pending >= config('clinic.booking.max_pending_per_patient')) {
+                if ($patient->hasReachedPendingLimit()) {
                     throw new BookingUnavailable('You already have the maximum number of bookings awaiting review. Please wait for the clinic to confirm them.');
                 }
 
@@ -579,8 +604,39 @@ class BookingWizard extends Component
         ];
     }
 
-    protected function returnToSlotSelection(string $message, ?string $orphanedScreenshot): void
+    /**
+     * Whether the signed-in patient must wait for the clinic before booking again.
+     */
+    public function getHasReachedPendingLimitProperty(): bool
     {
+        return (bool) Auth::user()?->patient?->hasReachedPendingLimit();
+    }
+
+    /**
+     * Why this time cannot be booked, or null when it can.
+     */
+    protected function slotProblem(?TimeSlot $slot): ?string
+    {
+        return match (true) {
+            ! $slot?->isBookable() => 'This time slot is no longer available. Please choose another.',
+            (bool) Auth::user()?->patient?->isBusyDuring($slot) => self::BUSY,
+            default => null,
+        };
+    }
+
+    protected function discardReceipt(): void
+    {
+        $this->reset('screenshot', 'useSampleReceipt');
+        $this->resetErrorBag('screenshot');
+    }
+
+    protected function returnToSlotSelection(string $message, ?string $orphanedScreenshot = null): void
+    {
+        // The upload itself stays in the wizard, so nobody has to pay or upload twice.
+        if ($this->screenshot || $this->useSampleReceipt) {
+            $message .= ' We kept your receipt, so you do not need to pay again.';
+        }
+
         if ($orphanedScreenshot) {
             Storage::disk(Payment::RECEIPT_DISK)->delete($orphanedScreenshot);
         }

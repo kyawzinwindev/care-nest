@@ -164,7 +164,7 @@ class BookingIntegrityTest extends TestCase
 
     public function test_a_doctor_can_finish_a_confirmed_appointment_but_nobody_can_reopen_it(): void
     {
-        $appointment = $this->createAppointment($this->createSlots()->first(), AppointmentStatus::CONFIRMED);
+        $appointment = $this->createAppointment($this->createSlots(0)->first(), AppointmentStatus::CONFIRMED);
         $this->actingAs($this->doctor->user);
 
         Livewire::test(EditAppointment::class, ['record' => $appointment->id])

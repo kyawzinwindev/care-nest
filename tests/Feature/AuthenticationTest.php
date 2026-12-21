@@ -226,6 +226,7 @@ class AuthenticationTest extends TestCase
 
         Livewire::test(UserProfile::class)
             ->set('email', 'changed@example.com')
+            ->set('emailPassword', 'password')
             ->call('updateProfile')
             ->assertHasNoErrors();
         $this->assertFalse($user->fresh()->hasVerifiedEmail());

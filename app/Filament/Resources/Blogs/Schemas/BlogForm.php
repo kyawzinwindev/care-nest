@@ -17,11 +17,13 @@ class BlogForm
         return $schema
             ->components([
                 TextInput::make('title')
+                    ->maxLength(255)
                     ->required()
                     ->live(onBlur: true)
                     ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state))),
 
                 TextInput::make('slug')
+                    ->maxLength(255)
                     ->helperText('The end of the article address. Changing it breaks existing links.')
                     ->required()
                     ->unique(ignoreRecord: true),
@@ -37,8 +39,7 @@ class BlogForm
                     ->columnSpanFull(),
 
                 Hidden::make('user_id')
-                    ->default(fn () => auth()->id())
-                    ->required(),
+                    ->default(fn () => auth()->id()),
             ])
             ->columns(1);
     }

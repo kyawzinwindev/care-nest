@@ -1,5 +1,9 @@
 @include('livewire.booking.heading', ['title' => 'Your details', 'back' => 'Date and time'])
 
+@if ($this->hasReachedPendingLimit)
+    <x-ui.alert type="warning" class="mb-6">You already have the maximum number of bookings awaiting review. You can book again once the clinic has confirmed one, or you cancel one. <a href="{{ route('appointments') }}" class="font-semibold underline underline-offset-4">View my appointments</a></x-ui.alert>
+@endif
+
 <form wire:submit="goToStep(5)" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
     <div class="lg:col-span-2 space-y-6">
         @guest
@@ -36,6 +40,6 @@
 
     <div class="space-y-4">
         @include('livewire.booking.summary')
-        <x-ui.button type="submit" loading="goToStep" loading-text="Checking..." class="w-full">Continue to payment</x-ui.button>
+        <x-ui.button type="submit" loading="goToStep" loading-text="Checking..." :disabled="$this->hasReachedPendingLimit" class="w-full">Continue to payment</x-ui.button>
     </div>
 </form>

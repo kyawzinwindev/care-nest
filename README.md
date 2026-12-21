@@ -74,6 +74,18 @@ Run database migrations along with seeders (if available), and link the storage 
 php artisan migrate --seed
 php artisan storage:link
 
+The seeder adds sample data for a demo. Every account uses the password `password`:
+
+| Role | Email |
+|---|---|
+| Patient | `patient.wilson@carenest.com` |
+| Doctor | `doctor.smith@carenest.com` |
+| Admin | `admin@carenest.com` |
+| Root | `root@carenest.com` |
+
+Patients sign in at `/login` and staff at `/admin/login`. `.env.example` turns demo mode on, so
+bookings can be completed with a sample receipt and no real payment.
+
 ### 5. Compile Assets & Run Development Server
 Build frontend assets and start the local Laravel development server:
 
@@ -100,7 +112,8 @@ These live in `config/clinic.php`.
 | Variable | Purpose | Default |
 |---|---|---|
 | `CLINIC_TIMEZONE` | Decides "today" and whether a slot has started | `Asia/Bangkok` |
-| `CLINIC_DEMO_MODE` | Lets reviewers book with a sample receipt. Ignored in production | `false` |
+| `CLINIC_DEMO_MODE` | Lets reviewers book with a sample receipt. Ignored in production unless the next setting is on | `false` |
+| `CLINIC_DEMO_IN_PRODUCTION` | Allows demo mode and the sample data when `APP_ENV=production` | `false` |
 | `CLINIC_PHONE`, `CLINIC_EMAIL`, `CLINIC_MESSENGER_URL` | Contact buttons for patients | hidden |
 | `CLINIC_NAME`, `CLINIC_CONTACT` | Printed on medical records | sample text |
 | `CLINIC_PROMPTPAY_ID` | Generates the payment QR code | none |
@@ -112,11 +125,18 @@ These live in `config/clinic.php`.
 
 Patients cannot complete an online booking until a PromptPay ID or bank account is set.
 
+## Publishing a public showcase
+
+If the host needs `APP_ENV=production`, set both `CLINIC_DEMO_MODE=true` and
+`CLINIC_DEMO_IN_PRODUCTION=true`, then run `php artisan migrate --seed --force` on an empty database.
+Anyone can sign in with the accounts above, including as root, so never enter real patient data there.
+
 ## Deploying
 
 1. Back up the database.
 2. Set `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`,
-   `QUEUE_CONNECTION=database`, the mail settings and the clinic settings.
+   `CLINIC_DEMO_MODE=false`, `CLINIC_DEMO_IN_PRODUCTION=false`, `QUEUE_CONNECTION=database`,
+   the mail settings and the clinic settings.
 3. Run `php artisan migrate --force`. It stops and names the rows if existing data breaks a new rule.
 4. Run `php artisan receipts:secure` once to move old receipts out of public storage.
 5. On a new installation, run `php artisan clinic:create-root`.

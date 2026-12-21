@@ -11,8 +11,10 @@ return [
     'email' => env('CLINIC_EMAIL'),
     'messenger_url' => env('CLINIC_MESSENGER_URL'),
 
-    // Lets reviewers book without paying. Ignored when APP_ENV is production.
+    // Lets reviewers book without paying. On a site where APP_ENV is production it also needs
+    // demo_in_production, which is only for public showcases and never for a real clinic.
     'demo_mode' => (bool) env('CLINIC_DEMO_MODE', false),
+    'demo_in_production' => (bool) env('CLINIC_DEMO_IN_PRODUCTION', false),
 
     /*
     | Schedules store the clinic's local wall-clock date and time. This timezone decides

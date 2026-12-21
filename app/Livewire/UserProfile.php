@@ -15,6 +15,7 @@ class UserProfile extends Component
     // Profile Fields
     public string $name = '';
     public string $email = '';
+    public string $emailPassword = '';
     public string $dob = '';
     public string $weight = '';
     public string $height = '';
@@ -41,13 +42,12 @@ class UserProfile extends Component
     public function updateProfile()
     {
         $user = Auth::user();
-        
+        $this->email = User::normalizeEmail($this->email);
+
         $this->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-            'dob' => 'required|date|before:today',
-            'weight' => 'required|numeric|min:1|max:500',
-            'height' => 'required|numeric|min:1|max:300',
+            ...Patient::detailRules(),
         ]);
 
         $user->fill([
@@ -56,9 +56,14 @@ class UserProfile extends Component
         ]);
         $emailChanged = $user->isDirty('email');
 
-        if ($emailChanged) {
-            $user->email_verified_at = null;
+        // The email can reset the password, so an unattended screen must not be enough to change it.
+        if ($emailChanged && ! Hash::check($this->emailPassword, $user->password)) {
+            $this->addError('emailPassword', 'Enter your current password to change your email address.');
+
+            return;
         }
+
+        $this->reset('emailPassword');
 
         $user->save();
 

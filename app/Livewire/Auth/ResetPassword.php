@@ -23,7 +23,8 @@ class ResetPassword extends Component
     public function mount(string $token): void
     {
         $this->token = $token;
-        $this->email = (string) request()->query('email', '');
+        $email = request()->query('email');
+        $this->email = is_string($email) ? $email : '';
     }
 
     public function resetPassword()
@@ -35,7 +36,7 @@ class ResetPassword extends Component
         ]);
 
         $status = Password::reset(
-            [...$credentials, 'password_confirmation' => $this->password_confirmation],
+            [...$credentials, 'email' => User::normalizeEmail($this->email), 'password_confirmation' => $this->password_confirmation],
             function (User $user, string $password) {
                 $user->forceFill([
                     'password' => $password,

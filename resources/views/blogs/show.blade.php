@@ -118,10 +118,10 @@
             <!-- Author & Metadata Card -->
             <div class="inline-flex items-center gap-3 p-2 pr-4 rounded-2xl bg-white border border-slate-200 backdrop-blur-md">
                 <div class="w-10 h-10 rounded-xl bg-navy-100 flex items-center justify-center text-navy-800 font-extrabold text-sm">
-                    {{ substr($blog->user->name, 0, 1) }}
+                    {{ mb_substr($blog->author_name, 0, 1) }}
                 </div>
                 <div class="text-left">
-                    <p class="text-xs font-bold text-slate-800 leading-none">{{ $blog->user->name }}</p>
+                    <p class="text-xs font-bold text-slate-800 leading-none">{{ $blog->author_name }}</p>
                     <p class="text-[10px] text-slate-600 font-medium mt-0.5">CareNest</p>
                 </div>
             </div>

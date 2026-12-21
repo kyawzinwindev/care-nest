@@ -65,7 +65,7 @@ class ClinicalRecordTest extends TestCase
 
     public function test_changes_are_logged_with_their_author_and_encrypted(): void
     {
-        $appointment = $this->createAppointment($this->createSlots()->first(), AppointmentStatus::CONFIRMED);
+        $appointment = $this->createAppointment($this->createSlots(0)->first(), AppointmentStatus::CONFIRMED);
 
         Livewire::actingAs($this->doctor->user)->test(EditAppointment::class, ['record' => $appointment->id])
             ->fillForm(['status' => 'finished', 'prescription' => 'Private note'])

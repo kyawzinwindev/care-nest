@@ -113,7 +113,7 @@ class BrandingTest extends TestCase
     {
         $this->actingAs($this->createPatient());
 
-        foreach (['/profile' => 8, '/verify-email' => 0] as $url => $fields) {
+        foreach (['/profile' => 9, '/verify-email' => 0] as $url => $fields) {
             $html = $this->get($url)->assertOk()->getContent();
             preg_match_all('/<input id="(field-[^"]+)"/', $html, $inputs);
             $this->assertCount($fields, $inputs[1]);

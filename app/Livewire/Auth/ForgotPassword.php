@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
@@ -23,7 +24,7 @@ class ForgotPassword extends Component
         }
 
         RateLimiter::hit($key, 300);
-        Password::sendResetLink(['email' => $this->email]);
+        Password::sendResetLink(['email' => User::normalizeEmail($this->email)]);
 
         // The same reply either way, so this page cannot reveal who has an account.
         session()->flash('status', 'If that email has an account, a reset link is on its way.');
