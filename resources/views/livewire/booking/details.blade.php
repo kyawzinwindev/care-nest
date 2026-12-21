@@ -6,7 +6,7 @@
             <div role="group" aria-label="Account" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
                 @foreach (['New patient' => false, 'I have an account' => true] as $label => $value)
                     <button type="button" wire:click="$set('isLogin', {{ $value ? 'true' : 'false' }})" aria-pressed="{{ $isLogin === $value ? 'true' : 'false' }}"
-                        class="py-2.5 px-2 rounded-lg text-sm font-semibold {{ $isLogin === $value ? 'bg-white text-blue-800 shadow-sm' : 'text-slate-600 hover:text-blue-700' }}">{{ $label }}</button>
+                        class="py-2.5 px-2 rounded-lg text-sm font-semibold {{ $isLogin === $value ? 'bg-white text-navy-800 shadow-sm' : 'text-slate-600 hover:text-navy-700' }}">{{ $label }}</button>
                 @endforeach
             </div>
         @endguest
@@ -16,7 +16,7 @@
                 @if ($isLogin)
                     <x-ui.field label="Email address" name="loginEmail" type="email" wrapper="sm:col-span-2" autocomplete="username" />
                     <x-ui.field label="Password" name="loginPassword" type="password" wrapper="sm:col-span-2" autocomplete="current-password" />
-                    <p class="sm:col-span-2 text-sm"><a href="{{ route('password.request') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Forgot your password?</a></p>
+                    <p class="sm:col-span-2 text-sm"><a href="{{ route('password.request') }}" class="text-navy-700 underline underline-offset-4 hover:text-navy-500 font-semibold">Forgot your password?</a></p>
                 @else
                     <x-ui.field label="Full name" name="registerName" wrapper="sm:col-span-2" autocomplete="name" />
                     <x-ui.field label="Email address" name="registerEmail" type="email" hint="We send your confirmation here" autocomplete="username" />

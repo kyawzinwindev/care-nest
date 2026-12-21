@@ -8,9 +8,9 @@
             <p class="text-sm text-slate-700 mb-4 sm:hidden">Step {{ $step }} of 5: <strong class="text-slate-900">{{ $steps[$step] ?? '' }}</strong></p>
             <ol class="grid grid-cols-5 gap-2">
                 @foreach ($steps as $number => $label)
-                    <li @if ($number === $step) aria-current="step" @endif class="border-t-4 pt-3 {{ $number <= $step ? 'border-blue-700' : 'border-slate-200' }}">
+                    <li @if ($number === $step) aria-current="step" @endif class="border-t-4 pt-3 {{ $number <= $step ? 'border-navy-700' : 'border-slate-200' }}">
                         @if ($number < $step)
-                            <button type="button" wire:click="goToStep({{ $number }})" class="inline-flex items-center gap-2 py-1 rounded text-sm font-semibold text-blue-700 hover:text-blue-900">
+                            <button type="button" wire:click="goToStep({{ $number }})" class="inline-flex items-center gap-2 py-1 rounded text-sm font-semibold text-navy-700 underline underline-offset-4 hover:text-navy-500">
                                 @svg('heroicon-m-check-circle', 'w-5 h-5', ['aria-hidden' => 'true'])
                                 <span class="sr-only sm:not-sr-only">{{ $label }}</span>
                                 <span class="sr-only">(done, go back)</span>
@@ -39,7 +39,7 @@
         </div>
 
         @if ($step > 1)
-            <p class="mt-6 text-center"><button type="button" wire:click="startOver" class="py-2 text-sm text-slate-600 hover:text-blue-700 underline underline-offset-4">Start over</button></p>
+            <p class="mt-6 text-center"><button type="button" wire:click="startOver" class="py-2 text-sm text-slate-600 hover:text-navy-700 underline underline-offset-4">Start over</button></p>
         @endif
     </div>
 </div>

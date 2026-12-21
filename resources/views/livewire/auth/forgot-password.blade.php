@@ -4,5 +4,5 @@
         <x-ui.button type="submit" loading="sendLink" loading-text="Sending..." class="w-full">Send reset link</x-ui.button>
     </form>
 
-    <p class="mt-8 text-center text-sm"><a href="{{ route('login') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Back to sign in</a></p>
+    <p class="mt-8 text-center text-sm"><a href="{{ route('login') }}" class="text-navy-700 underline underline-offset-4 hover:text-navy-500 font-semibold">Back to sign in</a></p>
 </x-ui.auth-card>

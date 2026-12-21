@@ -47,10 +47,10 @@
                 <label x-data="{ over: false }"
                     x-on:dragover.prevent="over = true" x-on:dragleave.prevent="over = false"
                     x-on:drop.prevent="over = false; if ($event.dataTransfer.files.length) { $refs.file.files = $event.dataTransfer.files; $refs.file.dispatchEvent(new Event('change', { bubbles: true })) }"
-                    :class="over ? 'border-blue-700 bg-blue-50' : 'border-slate-300'"
-                    class="block px-6 py-8 border-2 border-dashed rounded-2xl text-center cursor-pointer hover:border-blue-500 focus-within:outline-2 focus-within:outline-blue-700">
+                    :class="over ? 'border-navy-700 bg-navy-50' : 'border-slate-300'"
+                    class="block px-6 py-8 border-2 border-dashed rounded-2xl text-center cursor-pointer hover:border-navy-500 focus-within:outline-2 focus-within:outline-navy-700">
                     @svg('heroicon-o-photo', 'w-10 h-10 mx-auto text-slate-600 mb-2', ['aria-hidden' => 'true'])
-                    <span class="block text-sm text-slate-800"><span class="font-semibold text-blue-700">Choose a picture</span> of your receipt, or drop it here</span>
+                    <span class="block text-sm text-slate-800"><span class="font-semibold text-navy-700">Choose a picture</span> of your receipt, or drop it here</span>
                     <span class="block text-xs text-slate-600 mt-1">PNG, JPG or GIF, up to 5 MB</span>
                     <input x-ref="file" x-on:click="$el.value = null" id="screenshot-upload" wire:model="screenshot" type="file" accept="image/*" class="sr-only" @error('screenshot') aria-invalid="true" aria-describedby="screenshot-error" @enderror>
                 </label>

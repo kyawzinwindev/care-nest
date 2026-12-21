@@ -5,7 +5,7 @@
     match ($status->color()) {
         'success' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
         'warning' => 'bg-amber-50 text-amber-800 border-amber-300',
-        'info' => 'bg-blue-50 text-blue-700 border-blue-200',
+        'info' => 'bg-navy-50 text-navy-700 border-navy-200',
         default => 'bg-rose-50 text-rose-700 border-rose-200',
     },
 ]) }}>{{ $status->label() }}</span>

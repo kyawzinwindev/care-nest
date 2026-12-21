@@ -5,7 +5,7 @@
     match ($type) {
         'error' => 'bg-rose-50 border-rose-200 text-rose-700',
         'warning' => 'bg-amber-50 border-amber-300 text-amber-800',
-        'info' => 'bg-blue-50 border-blue-200 text-blue-700',
+        'info' => 'bg-navy-50 border-navy-200 text-navy-700',
         default => 'bg-emerald-50 border-emerald-200 text-emerald-800',
     },
 ]) }}>{{ $slot }}</div>

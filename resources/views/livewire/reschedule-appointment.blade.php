@@ -1,6 +1,6 @@
 <div class="py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-4xl mx-auto">
-        <a href="{{ route('appointments') }}" class="inline-block py-2 text-sm font-semibold text-slate-700 hover:text-blue-700"><span aria-hidden="true">&larr;</span> My appointments</a>
+        <a href="{{ route('appointments') }}" class="inline-block py-2 text-sm font-semibold text-slate-700 hover:text-navy-700"><span aria-hidden="true">&larr;</span> My appointments</a>
         <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight font-display mt-3">Reschedule Appointment</h1>
         <p class="text-slate-700 mt-2 mb-8">
             {{ $appointment->service->name }} with {{ $appointment->doctor->display_name }}.

@@ -15,8 +15,8 @@
     @foreach (App\Enums\Specialization::cases() as $case)
         <button type="button" wire:key="specialty-{{ $case->value }}" wire:click="selectSpecialization('{{ $case->value }}')"
             aria-pressed="{{ $specialization === $case->value ? 'true' : 'false' }}"
-            class="p-4 sm:p-5 rounded-2xl border text-center flex flex-col items-center justify-center gap-3 transition-colors {{ $specialization === $case->value ? 'border-blue-700 bg-blue-50 text-slate-900' : 'border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-700' }}">
-            @svg($case->icon(), 'w-7 h-7 '.($specialization === $case->value ? 'text-blue-700' : 'text-slate-600'), ['aria-hidden' => 'true'])
+            class="p-4 sm:p-5 rounded-2xl border text-center flex flex-col items-center justify-center gap-3 transition-colors {{ $specialization === $case->value ? 'border-navy-700 bg-navy-50 text-slate-900' : 'border-slate-300 bg-white text-slate-700 hover:border-navy-400 hover:text-navy-700' }}">
+            @svg($case->icon(), 'w-7 h-7 '.($specialization === $case->value ? 'text-navy-700' : 'text-slate-600'), ['aria-hidden' => 'true'])
             <span class="text-sm font-semibold">{{ $case->label() }}</span>
         </button>
     @endforeach
@@ -27,7 +27,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         @forelse ($this->services as $service)
             <button type="button" wire:key="service-{{ $service->id }}" wire:click="selectService({{ $service->id }})" wire:loading.attr="disabled" @disabled($this->isClosed)
-                class="w-full text-left p-5 sm:p-6 rounded-2xl border bg-white transition-colors flex flex-col justify-between gap-6 enabled:hover:border-blue-500 disabled:cursor-not-allowed {{ $serviceId === $service->id ? 'border-blue-700' : 'border-slate-300' }}">
+                class="w-full text-left p-5 sm:p-6 rounded-2xl border bg-white transition-colors flex flex-col justify-between gap-6 enabled:hover:border-navy-500 disabled:cursor-not-allowed {{ $serviceId === $service->id ? 'border-navy-700' : 'border-slate-300' }}">
                 <span>
                     <span class="block text-lg font-bold text-slate-900">{{ $service->name }}</span>
                     <span class="block text-sm text-slate-700 mt-2 leading-relaxed">{{ $service->description }}</span>
@@ -35,7 +35,7 @@
                 <span class="flex justify-between items-center w-full">
                     <span class="text-lg font-extrabold text-slate-900 font-display">THB {{ number_format($service->price, 2) }}</span>
                     @unless ($this->isClosed)
-                        <span class="text-sm text-blue-700 font-semibold">Select <span aria-hidden="true">&rarr;</span></span>
+                        <span class="text-sm text-navy-700 font-semibold">Select <span aria-hidden="true">&rarr;</span></span>
                     @endunless
                 </span>
             </button>

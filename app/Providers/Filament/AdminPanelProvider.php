@@ -11,7 +11,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Enums\ThemeMode;
-use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -24,6 +23,23 @@ use Filament\View\PanelsRenderHook;
 
 class AdminPanelProvider extends PanelProvider
 {
+    /**
+     * The same navy as resources/css/app.css.
+     */
+    private const NAVY = [
+        50 => '#f1f5fc',
+        100 => '#dfe8f7',
+        200 => '#c3d3ee',
+        300 => '#9bb4e0',
+        400 => '#6c8ccb',
+        500 => '#4768ad',
+        600 => '#23437f',
+        700 => '#0f2a5f',
+        800 => '#0b2150',
+        900 => '#081839',
+        950 => '#050f26',
+    ];
+
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -44,7 +60,8 @@ class AdminPanelProvider extends PanelProvider
             )
             ->defaultThemeMode(ThemeMode::Light)
             ->colors([
-                'primary' => Color::Blue,
+                'primary' => self::NAVY,
+                'info' => self::NAVY,
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,

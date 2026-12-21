@@ -10,7 +10,7 @@
 
     <div class="md:min-w-48 text-sm">
         <p class="font-bold text-slate-900">{{ $appointment->time_slot->schedule->date->format('D, M d, Y') }}</p>
-        <p class="text-blue-700">{{ $appointment->time_slot->time_range }}</p>
+        <p class="text-navy-700">{{ $appointment->time_slot->time_range }}</p>
         @if ($appointment->time_slot->schedule->branch)
             <p class="text-slate-700">{{ $appointment->time_slot->schedule->branch->label }}</p>
         @endif

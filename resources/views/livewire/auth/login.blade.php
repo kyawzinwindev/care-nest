@@ -6,7 +6,7 @@
     </form>
 
     <div class="mt-8 text-center text-sm text-slate-600 space-y-3">
-        <p><a href="{{ route('password.request') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Forgot your password?</a></p>
-        <p>New here? <a href="{{ route('register') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Create an account</a></p>
+        <p><a href="{{ route('password.request') }}" class="text-navy-700 underline underline-offset-4 hover:text-navy-500 font-semibold">Forgot your password?</a></p>
+        <p>New here? <a href="{{ route('register') }}" class="text-navy-700 underline underline-offset-4 hover:text-navy-500 font-semibold">Create an account</a></p>
     </div>
 </x-ui.auth-card>

@@ -13,9 +13,9 @@
         main { padding: 2rem; max-width: 28rem; }
         h1 { color: #0f172a; font-size: 1.75rem; margin: 1rem 0 .5rem; }
         p { color: #475569; margin: 0 0 1.5rem; }
-        a { display: inline-block; padding: .8rem 1.5rem; border-radius: .75rem; background: #1d4ed8; color: #fff; font-weight: 700; text-decoration: none; }
-        a:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 3px; }
-        .code { color: #1d4ed8; font-weight: 700; margin: 1rem 0 0; }
+        a { display: inline-block; padding: .8rem 1.5rem; border-radius: .75rem; background: #0f2a5f; color: #fff; font-weight: 700; text-decoration: none; }
+        a:focus-visible { outline: 2px solid #0f2a5f; outline-offset: 3px; }
+        .code { color: #0f2a5f; font-weight: 700; margin: 1rem 0 0; }
     </style>
 </head>
 <body>

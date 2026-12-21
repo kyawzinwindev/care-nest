@@ -63,17 +63,17 @@
             margin-bottom: 0.5rem;
         }
         .blog-content a {
-            color: #1d4ed8;
+            color: #0f2a5f;
             text-decoration: underline;
             font-weight: 500;
             transition: color 0.2s;
         }
         .blog-content a:hover {
-            color: #1e40af;
+            color: #23437f;
         }
         .blog-content blockquote {
-            border-left: 4px solid #1d4ed8;
-            background-color: #eff6ff;
+            border-left: 4px solid #0f2a5f;
+            background-color: #f1f5fc;
             padding: 1.5rem 2rem;
             border-radius: 0 1rem 1rem 0;
             margin: 2rem 0;
@@ -93,7 +93,7 @@
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <!-- Back Button -->
         <div class="mb-8">
-            <a href="{{ route('blogs.index') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-blue-700 transition-colors group">
+            <a href="{{ route('blogs.index') }}" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-navy-700 transition-colors group">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                 </svg>
@@ -104,7 +104,7 @@
         <!-- Blog Header -->
         <header class="mb-10 text-center sm:text-left">
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 mb-6">
-                <span class="px-2.5 py-0.5 rounded-lg bg-blue-50 text-[10px] font-bold text-blue-700 uppercase tracking-wider">Health Insights</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-navy-50 text-[10px] font-bold text-navy-700 uppercase tracking-wider">Health Insights</span>
                 <span class="text-slate-600 hidden sm:inline">&bull;</span>
                 <time class="text-xs text-slate-600" datetime="{{ $blog->created_at->toIso8601String() }}">
                     Published on {{ $blog->created_at->format('F d, Y') }}
@@ -117,7 +117,7 @@
 
             <!-- Author & Metadata Card -->
             <div class="inline-flex items-center gap-3 p-2 pr-4 rounded-2xl bg-white border border-slate-200 backdrop-blur-md">
-                <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 font-extrabold text-sm">
+                <div class="w-10 h-10 rounded-xl bg-navy-100 flex items-center justify-center text-navy-800 font-extrabold text-sm">
                     {{ substr($blog->user->name, 0, 1) }}
                 </div>
                 <div class="text-left">
@@ -132,8 +132,8 @@
             @if($blog->image)
                 <img src="{{ asset('storage/' . $blog->image) }}" alt="{{ $blog->title }}" class="object-cover w-full h-full">
             @else
-                <div class="w-full h-full bg-blue-50 flex items-center justify-center relative">
-                    @svg('heroicon-o-book-open', 'w-16 h-16 text-blue-300', ['aria-hidden' => 'true'])
+                <div class="w-full h-full bg-navy-50 flex items-center justify-center relative">
+                    @svg('heroicon-o-book-open', 'w-16 h-16 text-navy-300', ['aria-hidden' => 'true'])
                 </div>
             @endif
         </div>
@@ -150,7 +150,7 @@
                     <h2 class="text-lg font-bold text-slate-900 font-display">Need Medical Guidance?</h2>
                     <p class="text-sm text-slate-600  mt-1">Book an appointment online with one of our specialists today.</p>
                 </div>
-                <a href="{{ url('/booking') }}" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 text-sm font-semibold rounded-xl text-white bg-blue-700 hover:bg-blue-800 transition-colors">
+                <a href="{{ url('/booking') }}" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 text-sm font-semibold rounded-xl text-white bg-navy-700 hover:bg-navy-600 transition-colors">
                     Book Appointment
                 </a>
             </div>

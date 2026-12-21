@@ -4,11 +4,9 @@ namespace Tests\Feature;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
-use App\Enums\TimeSlotStatus;
 use App\Livewire\UserProfile;
 use App\Mail\AppointmentConfirmedMail;
 use App\Models\Blog;
-use App\Services\DoctorAvailability;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\ClinicFixtures;
@@ -62,54 +60,24 @@ class BrandingTest extends TestCase
             ->assertDontSee('What Our Patients Say');
     }
 
-    public function test_the_hero_lists_the_soonest_free_doctors_first(): void
+    public function test_the_hero_links_specialties_with_their_lowest_price(): void
     {
-        $busy = $this->doctor;
-        $busy->user->update(['name' => 'Dr. Later Free']);
-        $this->createSlots(1)->each->update(['status' => TimeSlotStatus::UNAVAILABLE]);
-        $this->createSlots(3);
+        $cheaper = $this->service->replicate()->fill(['name' => 'Short visit', 'price' => 900.50]);
+        $cheaper->save();
+        $this->get('/')->assertSee('from THB 1,500')->assertDontSee('from THB 900');
 
-        $this->doctor = $this->createDoctor($this->service);
-        $this->doctor->user->update(['name' => 'Dr. Sooner Free']);
-        $this->createSlots(2);
-
-        $this->doctor = $this->createDoctor($this->service);
-        $this->doctor->user->update(['name' => 'Dr. Without Treatments']);
-        $this->doctor->services()->detach();
-        $this->createSlots(1);
-
+        $this->doctor->services()->attach($cheaper);
         $this->get('/')
-            ->assertSeeInOrder(['Next available doctors', 'Dr. Sooner Free', 'Thu, Mar 12', '09:00', 'Dr. Later Free', 'Fri, Mar 13', '09:00'])
-            ->assertDontSee('Dr. Without Treatments');
-        $this->assertCount(1, app(DoctorAvailability::class)->soonest(1));
+            ->assertSee('from THB 900.50')
+            ->assertSee('booking?specialization=cardiology', false)
+            ->assertSee('All 8 specialties');
     }
 
-    public function test_the_hero_specialty_picker_opens_booking(): void
-    {
-        $this->get('/')
-            ->assertSee('Find your appointment')
-            ->assertSee('<option value="cardiology">Cardiology</option>', false);
-
-        $this->get('/booking?specialization=cardiology')->assertOk()->assertSee('Cardiology treatments');
-        $this->get('/booking?specialization=')->assertOk()->assertSee('What do you need help with?');
-    }
-
-    public function test_the_hero_shows_no_times_while_online_booking_is_closed(): void
-    {
-        $this->createSlots();
-        config(['clinic.payment.promptpay_id' => null]);
-
-        $this->get('/')
-            ->assertSee('Meet our doctors')
-            ->assertSee($this->doctor->display_name)
-            ->assertDontSee('Next available doctors');
-    }
-
-    public function test_emails_use_the_brand_blue_for_links(): void
+    public function test_emails_use_the_brand_navy_for_links(): void
     {
         $appointment = $this->createAppointment($this->createSlots()->first(), AppointmentStatus::CONFIRMED);
 
-        $this->assertMatchesRegularExpression('/<a href="[^"]*\/appointments"[^>]*color: #1d4ed8/', (new AppointmentConfirmedMail($appointment))->render());
+        $this->assertMatchesRegularExpression('/<a href="[^"]*\/appointments"[^>]*color: #0f2a5f/', (new AppointmentConfirmedMail($appointment))->render());
     }
 
     public function test_contact_buttons_appear_only_when_configured(): void

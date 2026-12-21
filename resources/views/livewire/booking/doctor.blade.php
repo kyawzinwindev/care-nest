@@ -6,8 +6,8 @@
     @forelse ($this->doctors as $doctor)
         @php($next = $this->nextSlots[$doctor->id] ?? null)
         <button type="button" wire:key="doctor-{{ $doctor->id }}" wire:click="selectDoctor({{ $doctor->id }})" wire:loading.attr="disabled" @disabled(! $next)
-            class="w-full text-left p-5 sm:p-6 rounded-2xl border bg-white transition-colors flex items-center gap-4 enabled:hover:border-blue-500 disabled:cursor-not-allowed {{ $doctorId === $doctor->id ? 'border-blue-700' : 'border-slate-300' }}">
-            <span class="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-800 font-black text-lg shrink-0" aria-hidden="true">{{ $doctor->initials }}</span>
+            class="w-full text-left p-5 sm:p-6 rounded-2xl border bg-white transition-colors flex items-center gap-4 enabled:hover:border-navy-500 disabled:cursor-not-allowed {{ $doctorId === $doctor->id ? 'border-navy-700' : 'border-slate-300' }}">
+            <span class="w-14 h-14 rounded-2xl bg-navy-100 flex items-center justify-center text-navy-800 font-black text-lg shrink-0" aria-hidden="true">{{ $doctor->initials }}</span>
             <span class="min-w-0">
                 <span class="block text-lg font-bold text-slate-900">{{ $doctor->display_name }}</span>
                 <span class="block text-sm text-slate-600">{{ $doctor->specialization->label() }}</span>

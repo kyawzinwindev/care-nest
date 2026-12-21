@@ -13,7 +13,7 @@
             <div>
                 <dt class="text-xs text-slate-600">When</dt>
                 <dd class="font-bold text-slate-900">{{ $slot->schedule->date->format('l, M d, Y') }}</dd>
-                <dd class="text-blue-700">{{ $slot->time_range }}</dd>
+                <dd class="text-navy-700">{{ $slot->time_range }}</dd>
                 @if ($slot->schedule->branch)
                     <dd class="text-slate-700">{{ $slot->schedule->branch->label }}</dd>
                 @endif
@@ -21,7 +21,7 @@
         @endif
         <div class="pt-4 border-t border-slate-200 flex justify-between items-center text-base">
             <dt class="font-bold text-slate-900">Total</dt>
-            <dd class="font-extrabold text-blue-700 font-display">THB {{ number_format($this->selectedService?->price ?? 0, 2) }}</dd>
+            <dd class="font-extrabold text-navy-700 font-display">THB {{ number_format($this->selectedService?->price ?? 0, 2) }}</dd>
         </div>
     </dl>
 </aside>

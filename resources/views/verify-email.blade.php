@@ -11,7 +11,7 @@
         </form>
 
         <p class="mt-6 text-center text-sm text-slate-600">
-            Wrong address? <a href="{{ route('profile') }}" class="text-blue-700 hover:text-blue-900 font-semibold">Change it in your profile</a>
+            Wrong address? <a href="{{ route('profile') }}" class="text-navy-700 underline underline-offset-4 hover:text-navy-500 font-semibold">Change it in your profile</a>
         </p>
     </x-ui.auth-card>
 </x-layouts.app>
