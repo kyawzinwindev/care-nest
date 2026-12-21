@@ -20,6 +20,7 @@ use App\Models\TimeSlot;
 use App\Models\User;
 use App\Services\PromptPayQr;
 use Carbon\Carbon;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -279,7 +280,10 @@ class BookingWizard extends Component
                 'loginPassword' => 'required',
             ]);
 
-            $this->attemptLogin($this->loginEmail, $this->loginPassword, 'loginEmail');
+            if (! $this->attemptLogin($this->loginEmail, $this->loginPassword, 'loginEmail')) {
+                return false;
+            }
+
             $this->reset('loginPassword');
             $this->loadPatientDetails();
         } else {
@@ -310,6 +314,7 @@ class BookingWizard extends Component
 
             $this->reset('registerPassword');
             Auth::login($user);
+            event(new Registered($user));
         }
 
         if (Auth::user()->role !== Role::PATIENT) {

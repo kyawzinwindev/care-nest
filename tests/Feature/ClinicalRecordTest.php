@@ -87,9 +87,14 @@ class ClinicalRecordTest extends TestCase
         $appointment = $this->finishedAppointment();
 
         Livewire::actingAs($this->doctor->user)->test(EditAppointment::class, ['record' => $appointment->id]);
-        $this->actingAs($appointment->patient->user)
-            ->get(route('appointments.medical-record', $appointment))
-            ->assertOk();
+        $patient = $appointment->patient->user;
+        $url = route('appointments.medical-record', $appointment);
+
+        $patient->forceFill(['email_verified_at' => null])->save();
+        $this->actingAs($patient)->get($url)->assertRedirect('/verify-email');
+
+        $patient->markEmailAsVerified();
+        $this->get($url)->assertOk();
 
         $this->assertSame(1, AuditLog::where('event', 'clinical_notes_viewed')->count());
         $this->assertSame(1, AuditLog::where('event', 'medical_record_downloaded')->count());

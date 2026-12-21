@@ -5,17 +5,22 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\BookingWizard\BookingWizard;
 use App\Livewire\UserProfile;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Filament\Auth\Pages\Login as PanelLogin;
 use Illuminate\Auth\Notifications\ResetPassword as ResetPasswordNotification;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
+use PragmaRX\Google2FA\Google2FA;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -83,9 +88,10 @@ class AuthenticationTest extends TestCase
             ->set('loginEmail', $admin->email)
             ->set('loginPassword', 'password')
             ->call('goToStep', 5)
-            ->assertRedirect('/admin')
+            ->assertRedirect('/admin/login')
             ->assertSet('step', 4);
 
+        $this->assertGuest();
         $this->assertNull($admin->patient);
     }
 
@@ -162,6 +168,60 @@ class AuthenticationTest extends TestCase
             ->assertSuccessful();
 
         $this->assertTrue(User::sole()->isRoot());
+    }
+
+    public function test_staff_cannot_use_the_patient_login_to_skip_the_second_factor(): void
+    {
+        $admin = User::factory()->create(['role' => Role::ADMIN]);
+
+        $this->login($admin, 'password')->assertRedirect('/admin/login');
+        $this->assertGuest();
+    }
+
+    public function test_the_panel_asks_staff_with_an_authenticator_for_a_code(): void
+    {
+        $admin = User::factory()->create(['role' => Role::ADMIN]);
+        $admin->saveAppAuthenticationSecret(app(Google2FA::class)->generateSecretKey());
+        $this->assertStringNotContainsString(
+            $admin->getAppAuthenticationSecret(),
+            DB::table('users')->value('app_authentication_secret'),
+        );
+
+        Livewire::test(PanelLogin::class)
+            ->fillForm(['email' => $admin->email, 'password' => 'password'])
+            ->call('authenticate');
+
+        $this->assertGuest();
+    }
+
+    public function test_medical_records_need_a_confirmed_email(): void
+    {
+        Notification::fake();
+        Livewire::test(Register::class)
+            ->set('name', 'New Patient')
+            ->set('email', 'new@example.com')
+            ->set('password', 'password')
+            ->set('dob', '1990-01-01')
+            ->set('weight', '70')
+            ->set('height', '170')
+            ->call('register')
+            ->assertHasNoErrors();
+
+        $user = User::sole();
+        $this->assertFalse($user->hasVerifiedEmail());
+        $this->get('/appointments')->assertOk()->assertSee('confirm your email');
+        $this->get('/verify-email')->assertOk();
+
+        $url = Notification::sent($user, VerifyEmail::class)->first()->toMail($user)->actionUrl;
+        $this->get($url)->assertRedirect('/appointments');
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+
+        Livewire::test(UserProfile::class)
+            ->set('email', 'changed@example.com')
+            ->call('updateProfile')
+            ->assertHasNoErrors();
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+        Notification::assertSentToTimes($user, VerifyEmail::class, 2);
     }
 
     private function login(User $user, string $password)

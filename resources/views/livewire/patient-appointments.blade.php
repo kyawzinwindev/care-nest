@@ -13,6 +13,12 @@
             </a>
         </div>
 
+        @unless (auth()->user()->hasVerifiedEmail())
+            <a href="{{ route('verification.notice') }}" class="block mb-6 p-4 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-2xl text-sm font-medium">
+                Please confirm your email address to download medical records.
+            </a>
+        @endunless
+
         <!-- Session Message Displays -->
         @if (session()->has('message'))
             <div class="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-2xl text-sm font-medium">

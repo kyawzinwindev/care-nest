@@ -50,10 +50,21 @@ class UserProfile extends Component
             'height' => 'required|numeric|min:1|max:300',
         ]);
 
-        $user->update([
+        $user->fill([
             'name' => $this->name,
             'email' => $this->email,
         ]);
+        $emailChanged = $user->isDirty('email');
+
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
 
         $patient = $user->patient;
         if (!$patient) {

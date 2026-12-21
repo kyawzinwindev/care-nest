@@ -5,6 +5,7 @@ namespace App\Livewire\Auth;
 use App\Enums\Role;
 use App\Models\Patient;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -51,6 +52,7 @@ class Register extends Component
         });
 
         Auth::login($user);
+        event(new Registered($user));
 
         return $this->redirect('/');
     }

@@ -32,7 +32,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('payments', function (Blueprint $table) {
+            // MySQL will not drop an index that a foreign key still relies on.
+            $table->dropForeign(['appointment_id']);
             $table->dropUnique(['appointment_id']);
+            $table->foreign('appointment_id')->references('id')->on('appointments')->restrictOnDelete();
             $table->time('paid_at')->nullable(false)->change();
         });
 

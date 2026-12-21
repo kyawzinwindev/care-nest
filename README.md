@@ -102,6 +102,7 @@ These live in `config/clinic.php`.
 | `CLINIC_TIMEZONE` | Decides "today" and whether a slot has started | `Asia/Bangkok` |
 | `CLINIC_PROMPTPAY_ID` | Generates the payment QR code | none |
 | `CLINIC_BANK_NAME`, `CLINIC_BANK_ACCOUNT_NAME`, `CLINIC_BANK_ACCOUNT_NUMBER` | Bank transfer details | none |
+| `CLINIC_REQUIRE_STAFF_MFA` | Forces staff to use an authenticator app | `false` |
 | `CLINIC_MAX_PENDING_BOOKINGS` | Unreviewed bookings allowed per patient | `3` |
 | `CLINIC_CANCELLATION_NOTICE_HOURS` | Notice patients need to cancel a confirmed visit online | `24` |
 | `CLINIC_PENDING_EXPIRY_HOURS` | Cancels unreviewed bookings after this long (`0` is off) | `0` |

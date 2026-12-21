@@ -23,6 +23,9 @@ return [
         'promptpay_id' => env('CLINIC_PROMPTPAY_ID'),
     ],
 
+    // Force every staff member to set up an authenticator app. When off, it is optional.
+    'require_staff_mfa' => (bool) env('CLINIC_REQUIRE_STAFF_MFA', false),
+
     'booking' => [
         // Unreviewed bookings one patient may hold at a time.
         'max_pending_per_patient' => (int) env('CLINIC_MAX_PENDING_BOOKINGS', 3),

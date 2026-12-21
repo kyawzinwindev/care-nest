@@ -3,7 +3,6 @@
 namespace App\Livewire\Auth;
 
 use App\Livewire\Concerns\ThrottlesLogins;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Login extends Component
@@ -22,10 +21,8 @@ class Login extends Component
     {
         $this->validate();
 
-        $this->attemptLogin($this->email, $this->password, 'email');
-
-        if (Auth::user()->role !== \App\Enums\Role::PATIENT) {
-            return $this->redirect('/admin');
+        if (! $this->attemptLogin($this->email, $this->password, 'email')) {
+            return;
         }
 
         return $this->redirectIntended('/');
