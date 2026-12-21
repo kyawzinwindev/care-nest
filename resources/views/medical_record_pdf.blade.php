@@ -5,7 +5,7 @@
     <title>CareNest Medical Record</title>
     <style>
         body {
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-family: garuda;
             color: #1e293b;
             font-size: 14px;
             line-height: 1.5;
@@ -70,7 +70,6 @@
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             padding: 18px;
-            white-space: pre-wrap;
             color: #0f172a;
             font-size: 13px;
             min-height: 150px;
@@ -123,7 +122,7 @@
     </table>
 
     <div class="section-heading">Doctor's Clinical Notes & Prescription</div>
-    <div class="prescription-box">{{ $appointment->prescription ?: 'No clinical notes recorded.' }}</div>
+    <div class="prescription-box">{!! nl2br(e($appointment->prescription ?: 'No clinical notes recorded.')) !!}</div>
 
     <div style="margin-top: 60px; width: 100%;">
         <table style="width: 100%; border: none;">
