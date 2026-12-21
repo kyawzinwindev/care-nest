@@ -100,6 +100,7 @@ These live in `config/clinic.php`.
 | Variable | Purpose | Default |
 |---|---|---|
 | `CLINIC_TIMEZONE` | Decides "today" and whether a slot has started | `Asia/Bangkok` |
+| `CLINIC_NAME`, `CLINIC_CONTACT` | Printed on medical records | sample text |
 | `CLINIC_PROMPTPAY_ID` | Generates the payment QR code | none |
 | `CLINIC_BANK_NAME`, `CLINIC_BANK_ACCOUNT_NAME`, `CLINIC_BANK_ACCOUNT_NUMBER` | Bank transfer details | none |
 | `CLINIC_REQUIRE_STAFF_MFA` | Forces staff to use an authenticator app | `false` |

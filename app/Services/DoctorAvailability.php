@@ -37,7 +37,7 @@ class DoctorAvailability
             ->open()
             ->where('doctor_id', $doctorId)
             ->whereDate('date', Carbon::parse($date)))
-            ->with('schedule')
+            ->with('schedule.branch')
             ->orderBy('start_time')
             ->get()
             ->filter(fn (TimeSlot $slot) => $slot->startsAt()->isFuture())

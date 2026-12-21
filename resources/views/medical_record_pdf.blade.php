@@ -89,8 +89,8 @@
 <body>
 
     <div class="header">
-        <div class="clinic-name">CareNest Medical Clinic</div>
-        <div class="clinic-sub">123 Health Avenue, Silom, Bangkok 10500 | Tel: +66 2 123 4567 | info@carenest.com</div>
+        <div class="clinic-name">{{ config('clinic.name') }}</div>
+        <div class="clinic-sub">{{ $appointment->time_slot->schedule->branch?->label ?? config('clinic.contact') }}</div>
     </div>
 
     <div class="doc-title">Official Medical Record & Prescription</div>
@@ -104,7 +104,7 @@
         </tr>
         <tr>
             <td class="meta-label">Patient Name</td>
-            <td class="meta-value">{{ $appointment->patient->user->name }}</td>
+            <td class="meta-value">{{ $appointment->patient->display_name }}</td>
             <td class="meta-label">Date of Birth</td>
             <td class="meta-value">{{ $appointment->patient->dob ? $appointment->patient->dob->format('M d, Y') : 'N/A' }}</td>
         </tr>

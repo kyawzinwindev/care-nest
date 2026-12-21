@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Schedules\Tables;
 
+use App\Models\Branch;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -23,6 +24,9 @@ class SchedulesTable
             ->columns([
                 TextColumn::make("id")->label("ID"),
                 TextColumn::make("doctor.user.name"),
+                TextColumn::make('branch.name')
+                    ->placeholder('None')
+                    ->visible(fn () => Branch::exists()),
                 TextColumn::make("date")->date(),
                 TextColumn::make("start_time")->label("Start Time"),
                 TextColumn::make("end_time")->label("End Time"),

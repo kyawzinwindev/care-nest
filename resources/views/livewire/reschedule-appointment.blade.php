@@ -25,10 +25,13 @@
                 <div>
                     <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Time</span>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        @forelse ($this->slots as $slot)
+                        @forelse ($this->timeSlots as $slot)
                             <button type="button" wire:key="slot-{{ $slot->id }}" wire:click="$set('timeSlotId', {{ $slot->id }})" @disabled(! $slot->isBookable())
                                 class="px-4 py-3 rounded-xl border text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed {{ $timeSlotId === $slot->id ? 'border-cyan-400 bg-cyan-500/10 text-white' : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700' }}">
                                 {{ substr($slot->start_time, 0, 5) }}
+                                @if ($slot->schedule->branch)
+                                    <span class="block text-[10px] font-normal text-slate-500">{{ $slot->schedule->branch->name }}</span>
+                                @endif
                             </button>
                         @empty
                             <p class="col-span-full text-sm text-slate-500">No times left on this date.</p>

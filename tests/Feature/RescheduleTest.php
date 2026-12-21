@@ -39,6 +39,10 @@ class RescheduleTest extends TestCase
         $user = $appointment->patient->user;
 
         $this->actingAs($user)->get("/appointments/{$appointment->id}/reschedule")->assertOk()->assertSee('Mar 14, 2026');
+        Livewire::test(RescheduleAppointment::class, ['appointment' => $appointment])
+            ->set('date', '2026-03-14')
+            ->assertSeeHtml("\$set('timeSlotId', {$new->id})")
+            ->assertDontSee('No times left on this date');
         $this->move($appointment, $new)->assertHasNoErrors()->assertRedirect('/appointments');
 
         $this->assertSame($new->id, $appointment->fresh()->time_slot_id);

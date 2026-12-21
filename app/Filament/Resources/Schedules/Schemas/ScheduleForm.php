@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Schedules\Schemas;
 
 use App\Enums\Role;
+use App\Models\Branch;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -33,6 +34,18 @@ class ScheduleForm
                     ->required()
                     ->visible(fn() => in_array(Auth::user()->role, [Role::ROOT, Role::ADMIN])),
                     
+                Select::make('branch_id')
+                    ->label('Branch')
+                    ->relationship(
+                        'branch',
+                        'name',
+                        modifyQueryUsing: fn ($query, $record) => $query->where(fn ($query) => $query
+                            ->where('is_active', true)
+                            ->when($record?->branch_id, fn ($query, $id) => $query->orWhere('id', $id))),
+                    )
+                    ->required()
+                    ->visible(fn () => Branch::where('is_active', true)->exists()),
+
                 DatePicker::make('date')
                     ->required(),
 

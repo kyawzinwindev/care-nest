@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Exceptions\BookingUnavailable;
 use App\Models\Appointment;
+use App\Models\Branch;
 use App\Services\AppointmentRescheduleService;
 use App\Services\DoctorAvailability;
 use Filament\Forms\Components\Select;
@@ -31,15 +32,20 @@ class AppointmentsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['patient.user', 'time_slot.schedule.branch']))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make("id", 'desc')->label("ID"),
-                TextColumn::make("patient.user.name")
+                TextColumn::make("patient.display_name")
                     ->label("Patient"),
                 TextColumn::make("doctor.user.name")
                     ->label("Doctor"),
                 TextColumn::make("time_slot.schedule.date")
                     ->label("Schedule Date"),
+                TextColumn::make('time_slot.schedule.branch.name')
+                    ->label('Branch')
+                    ->placeholder('None')
+                    ->visible(fn () => Branch::exists()),
                 TextColumn::make("service.name")
                     ->label("Service"),
                 TextColumn::make("time_slot.start_time")->label("Start Time"),
@@ -85,7 +91,7 @@ class AppointmentsTable
                         )
                     )
                     ->getOptionLabelFromRecordUsing(
-                        fn($record) => $record->user->name
+                        fn ($record) => $record->display_name
                     )
                     ->searchable()
                     ->preload(),

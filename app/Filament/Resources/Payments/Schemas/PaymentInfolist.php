@@ -16,7 +16,7 @@ class PaymentInfolist
         return $schema
             ->components([
                 TextEntry::make('id')->label('ID'),
-                TextEntry::make('appointment.patient.user.name')->label('Patient'),
+                TextEntry::make('appointment.patient.display_name')->label('Patient'),
                 TextEntry::make('amount')->money('THB'),
                 TextEntry::make('method')
                     ->label('Payment Method')

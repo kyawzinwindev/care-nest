@@ -36,7 +36,7 @@ class TodayAppointmentsWidget extends BaseWidget
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('id')->label('ID'),
-                TextColumn::make('patient.user.name')->label('Patient'),
+                TextColumn::make('patient.display_name')->label('Patient'),
                 TextColumn::make('doctor.user.name')->label('Doctor'),
                 TextColumn::make('service.name')->label('Service'),
                 TextColumn::make('time_slot')

@@ -75,6 +75,9 @@
                             <span class="text-xs text-slate-500 block">Scheduled Date</span>
                             <span class="font-bold text-white block text-sm">{{ Carbon\Carbon::parse($appointment->time_slot->schedule->date)->format('M d, Y') }}</span>
                             <span class="text-xs text-cyan-400 block mt-0.5">{{ $appointment->time_slot->start_time }} - {{ $appointment->time_slot->end_time }}</span>
+                            @if ($appointment->time_slot->schedule->branch)
+                                <span class="text-xs text-slate-400 block mt-0.5">{{ $appointment->time_slot->schedule->branch->label }}</span>
+                            @endif
                         </div>
 
                         <!-- Actions -->

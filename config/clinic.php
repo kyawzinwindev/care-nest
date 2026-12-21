@@ -2,6 +2,10 @@
 
 return [
 
+    // Printed at the top of medical records.
+    'name' => env('CLINIC_NAME', 'CareNest Medical Clinic'),
+    'contact' => env('CLINIC_CONTACT', '123 Health Avenue, Silom, Bangkok 10500 | Tel: +66 2 123 4567 | info@carenest.com'),
+
     /*
     | Schedules store the clinic's local wall-clock date and time. This timezone decides
     | whether a slot has started, what "today" is, and how staff see timestamps.

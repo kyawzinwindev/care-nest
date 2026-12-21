@@ -201,6 +201,9 @@
                                                 class="px-4 py-3.5 rounded-xl border text-center text-sm font-semibold transition-all
                                                 {{ $timeSlotId === $slot->id ? 'border-cyan-400 bg-cyan-500/10 text-white font-extrabold shadow-lg shadow-cyan-950/20' : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-cyan-500/30' }}">
                                                 {{ $slot->start_time }} - {{ $slot->end_time }}
+                                                @if ($slot->schedule->branch)
+                                                    <span class="block text-[10px] font-normal text-slate-500 mt-1">{{ $slot->schedule->branch->name }}</span>
+                                                @endif
                                             </button>
                                         @else
                                             <button disabled
@@ -343,6 +346,9 @@
                                         <span class="text-xs text-slate-500 block">Scheduled Time Slot</span>
                                         <span class="font-bold text-white">{{ $this->selectedTimeSlot?->schedule->date->format('M d, Y') }}</span>
                                         <span class="text-xs text-cyan-400 block mt-0.5">{{ $this->selectedTimeSlot?->start_time }} - {{ $this->selectedTimeSlot?->end_time }}</span>
+                                        @if ($this->selectedTimeSlot?->schedule->branch)
+                                            <span class="text-xs text-slate-400 block mt-0.5">{{ $this->selectedTimeSlot->schedule->branch->label }}</span>
+                                        @endif
                                     </div>
                                     <div class="pt-4 border-t border-slate-800/80 flex justify-between items-center text-lg">
                                         <span class="font-bold text-white">Total Cost</span>

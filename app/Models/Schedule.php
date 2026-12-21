@@ -16,6 +16,7 @@ class Schedule extends Model
 {
     protected $fillable = [
         'doctor_id',
+        'branch_id',
         'date',
         'start_time',
         'end_time',
@@ -65,6 +66,11 @@ class Schedule extends Model
             'date' => 'date',
             'slot_duration_minutes' => 'integer'
         ];
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     public function doctor(): BelongsTo

@@ -33,7 +33,7 @@ class RescheduleAppointment extends Component
         return app(DoctorAvailability::class)->dates($this->appointment->doctor_id);
     }
 
-    public function getSlotsProperty()
+    public function getTimeSlotsProperty()
     {
         return $this->date
             ? app(DoctorAvailability::class)->slots($this->appointment->doctor_id, $this->date)
