@@ -47,6 +47,15 @@
     }
 }
 
+/* An always visible scrollbar for lists on the navy background. */
+.scroll-list::-webkit-scrollbar { width: 8px; }
+.scroll-list::-webkit-scrollbar-track { background: var(--color-navy-600); border-radius: 4px; }
+.scroll-list::-webkit-scrollbar-thumb { background: var(--color-navy-300); border-radius: 4px; }
+
+@supports not selector(::-webkit-scrollbar) {
+    .scroll-list { scrollbar-color: var(--color-navy-300) var(--color-navy-600); }
+}
+
 [x-cloak] {
     display: none !important;
 }

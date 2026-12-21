@@ -14,22 +14,22 @@
                 </div>
             </div>
 
-            <ul class="border-t border-navy-500">
-                @foreach ($startingPrices as $value => $price)
-                    <li class="border-b border-navy-500">
-                        <a href="{{ route('booking', ['specialization' => $value]) }}" class="group flex items-baseline justify-between gap-4 py-4 focus-visible:outline-white">
-                            <span class="text-xl sm:text-2xl font-semibold text-white font-display group-hover:underline underline-offset-4">{{ App\Enums\Specialization::from($value)->label() }}</span>
-                            <span class="text-sm text-navy-200 shrink-0">from THB {{ number_format($price, fmod($price, 1) ? 2 : 0) }}</span>
-                        </a>
-                    </li>
-                @endforeach
-                <li class="border-b border-navy-500">
-                    <a href="#specialties" class="group flex items-baseline justify-between gap-4 py-4 focus-visible:outline-white">
-                        <span class="text-xl sm:text-2xl font-semibold text-white font-display group-hover:underline underline-offset-4">All {{ count($specialties) }} specialties</span>
-                        <span class="text-sm text-navy-200 shrink-0">See the list</span>
-                    </a>
-                </li>
-            </ul>
+            <div>
+                <h2 class="text-sm font-semibold text-navy-100 mb-4">Our {{ count($specialties) }} specialties<span class="hidden lg:inline">, scroll to see them all</span></h2>
+
+                {{-- Scrolls on large screens only. The height ends halfway through a row to show there is more. --}}
+                <ul class="scroll-list border-t border-navy-500 lg:max-h-[22.5rem] lg:overflow-y-auto lg:pr-5">
+                    @foreach ($specialties as $specialty)
+                        @php($price = $startingPrices[$specialty->value] ?? null)
+                        <li class="border-b border-navy-500">
+                            <a href="{{ route('booking', ['specialization' => $specialty->value]) }}" class="group flex items-baseline justify-between gap-4 py-4 focus-visible:outline-white focus-visible:-outline-offset-2">
+                                <span class="text-xl sm:text-2xl font-semibold text-white font-display group-hover:underline underline-offset-4">{{ $specialty->label() }}</span>
+                                <span class="text-sm text-navy-200 shrink-0">{{ $price === null ? 'No treatments yet' : 'from THB '.number_format($price, fmod($price, 1) ? 2 : 0) }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </div>
     </section>
 

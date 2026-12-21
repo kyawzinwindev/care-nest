@@ -17,8 +17,7 @@ class HomeController extends Controller
 
         return view('home', [
             'startingPrices' => $services->groupBy(fn (Service $service) => $service->specialization->value)
-                ->map(fn ($group) => (float) $group->min('price'))
-                ->take(5),
+                ->map(fn ($group) => (float) $group->min('price')),
             'services' => $services->unique('specialization')->take(6),
             'specialties' => Specialization::cases(),
         ]);

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
+use App\Enums\Specialization;
 use App\Livewire\UserProfile;
 use App\Mail\AppointmentConfirmedMail;
 use App\Models\Blog;
@@ -70,7 +71,12 @@ class BrandingTest extends TestCase
         $this->get('/')
             ->assertSee('from THB 900.50')
             ->assertSee('booking?specialization=cardiology', false)
-            ->assertSee('All 8 specialties');
+            ->assertSee('Our 8 specialties')
+            ->assertSee('No treatments yet');
+
+        foreach (Specialization::cases() as $specialty) {
+            $this->get('/')->assertSee("booking?specialization={$specialty->value}", false);
+        }
     }
 
     public function test_emails_use_the_brand_navy_for_links(): void
