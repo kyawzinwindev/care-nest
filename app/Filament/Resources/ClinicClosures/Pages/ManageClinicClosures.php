@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ClinicClosures\Pages;
 
+use Filament\Actions\Action;
 use App\Filament\Resources\ClinicClosures\ClinicClosureResource;
 use App\Models\ClinicClosure;
 use Filament\Actions\CreateAction;
@@ -29,6 +30,9 @@ class ManageClinicClosures extends ManageRecords
                 ->body('They have not been changed. Please reschedule or cancel them.')
                 ->warning()
                 ->persistent()
+                ->actions([
+                    Action::make('view')->label('Show them')->button()->url(ClinicClosureResource::affectedUrl($closure)),
+                ])
                 ->send();
         }
     }

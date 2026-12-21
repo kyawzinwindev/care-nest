@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Payments;
 
+use UnitEnum;
+use App\Enums\PaymentStatus;
 use App\Filament\Resources\Payments\Pages\ViewPayment;
 use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Filament\Resources\Payments\Schemas\PaymentInfolist;
@@ -21,10 +23,12 @@ class PaymentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::CurrencyDollar;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Daily work';
+
     #[Override]
     public static function getNavigationSort(): ?int
     {
-        return 6;
+        return 2;
     }
 
     public static function infolist(Schema $schema): Schema
@@ -54,6 +58,26 @@ class PaymentResource extends Resource
     public static function canEdit(Model $record): bool
     {
         return false; // Payments change only through the reviewed actions in PaymentsTable.
+    }
+
+    /**
+     * Records waiting for a decision.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::getEloquentQuery()->where('status', PaymentStatus::PENDING)->count();
+
+        return $count ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return 'Waiting for review';
     }
 
     public static function getPages(): array

@@ -21,20 +21,19 @@ class ServicesTable
         return $table
             ->defaultSort('id', 'desc')
             ->columns([
-                TextColumn::make("id")
-                    ->label("ID"),
+                TextColumn::make('id')->label('ID')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make("name")
                     ->searchable(),
                 TextColumn::make("description")
-                    ->limit(50)
+                    ->limit(40)
                     ->tooltip(fn($state): string => $state)
                     ->searchable(),
-                TextColumn::make("price"),
+                TextColumn::make('price')->money('THB')->sortable(),
                 TextColumn::make("specialization")
                     ->label("Specialization")
                     ->formatStateUsing(fn($state) => $state?->label() ?? '')
                     ->searchable(),
-                TextColumn::make("created_at")->dateTime(timezone: config('clinic.timezone'))
+                TextColumn::make("created_at")->dateTime(timezone: config('clinic.timezone'))->label('Added')->toggleable(isToggledHiddenByDefault: true)
             ])
             ->filters([
                 SelectFilter::make('specialization')
@@ -56,7 +55,7 @@ class ServicesTable
 
                             Notification::make()
                                 ->title('Cannot delete service')
-                                ->body('There have appointments on this service. Please delete them first!')
+                                ->body('It has appointments, so it must be kept for their records.')
                                 ->danger()
                                 ->send();
                         }

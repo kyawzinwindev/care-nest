@@ -33,6 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn (): \Illuminate\Contracts\View\View => view('filament.brand'))
             ->brandLogoHeight('2.25rem')
             ->favicon(fn (): string => asset('favicon.svg'))
+            ->navigationGroups(['Daily work', 'Clinic setup', 'Website', 'Security'])
             ->login()
             ->passwordReset()
             ->profile()

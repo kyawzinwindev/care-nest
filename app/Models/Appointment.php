@@ -81,7 +81,7 @@ class Appointment extends Model
      */
     public function scopeToday(Builder $query): void
     {
-        $query->where('status', '<>', AppointmentStatus::CANCELLED)
+        $query->where($query->qualifyColumn('status'), '<>', AppointmentStatus::CANCELLED)
             ->whereHas('time_slot.schedule', fn (Builder $query) => $query
                 ->whereDate('date', now(config('clinic.timezone'))->toDateString()));
     }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Payments\PaymentResource;
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Models\Appointment;
@@ -25,37 +26,37 @@ class TodayAppointmentsWidget extends BaseWidget
 
         $query = Appointment::query()
             ->today()
-            ->with(['patient.user', 'doctor.user', 'service', 'time_slot.schedule']);
+            ->with(['patient.user', 'doctor.user', 'service', 'time_slot.schedule', 'payment']);
 
         if ($user->role === Role::DOCTOR) {
-            $query->where('doctor_id', $user->doctor?->id);
+            $query->where('appointments.doctor_id', $user->doctor?->id);
         }
 
         return $table
-            ->query($query)
-            ->defaultSort('id', 'desc')
+            // Soonest visit first.
+            ->query($query
+                ->join('time_slots', 'time_slots.id', '=', 'appointments.time_slot_id')
+                ->join('schedules', 'schedules.id', '=', 'time_slots.schedule_id')
+                ->orderBy('schedules.date')
+                ->orderBy('time_slots.start_time')
+                ->select('appointments.*'))
+            ->recordUrl(fn (Appointment $record): string => AppointmentResource::getUrl('edit', ['record' => $record]))
+            ->emptyStateHeading('No visits today')
             ->columns([
-                TextColumn::make('id')->label('ID'),
-                TextColumn::make('patient.display_name')->label('Patient'),
-                TextColumn::make('doctor.user.name')->label('Doctor'),
-                TextColumn::make('service.name')->label('Service'),
-                TextColumn::make('time_slot')
-                    ->label('Time Slot')
-                    ->formatStateUsing(fn($record) => $record->time_slot ? $record->time_slot->start_time . ' - ' . $record->time_slot->end_time : ''),
-                TextColumn::make('status')
-                    ->badge()
-                    ->color(fn (AppointmentStatus $state) => match ($state) {
-                        AppointmentStatus::PENDING => 'warning',
-                        AppointmentStatus::CONFIRMED => 'info',
-                        AppointmentStatus::FINISHED => 'success',
-                        AppointmentStatus::CANCELLED => 'danger',
-                    }),
+                TextColumn::make('patient.display_name')->label('Patient')->weight('semibold'),
+                TextColumn::make('time_slot.time_range')->label('Time'),
+                TextColumn::make('service.name')
+                    ->label('Treatment')
+                    ->description(fn (Appointment $record) => $record->doctor->display_name),
+                TextColumn::make('status')->badge(),
             ])
-            ->actions([
-                // Action::make('edit')
-                //     ->label('View / Edit')
-                //     ->url(fn(Appointment $record): string => AppointmentResource::getUrl('edit', ['record' => $record]))
-                //     ->icon('heroicon-m-pencil-square'),
+            ->recordActions([
+                Action::make('payment')
+                    ->label('Review payment')
+                    ->icon('heroicon-m-banknotes')
+                    ->visible(fn (Appointment $record) => $record->status === AppointmentStatus::PENDING
+                        && $record->payment && auth()->user()->can('update', $record->payment))
+                    ->url(fn (Appointment $record): string => PaymentResource::getUrl('view', ['record' => $record->payment])),
             ]);
     }
 }

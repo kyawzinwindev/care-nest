@@ -31,7 +31,8 @@ class UserForm
                     ->required(fn($livewire) => $livewire instanceof \Filament\Resources\Pages\CreateRecord)
                     ->dehydrateStateUsing(fn($state) => filled($state) ? bcrypt($state) : null)
                     ->dehydrated(fn($state) => filled($state))
-                    ->label('Password'),
+                    ->label('Password')
+                    ->helperText(fn ($livewire) => $livewire instanceof \Filament\Resources\Pages\CreateRecord ? null : 'Leave empty to keep the current password.'),
                 Select::make('role')
                     ->options(Role::optionsBasedOnUserRole())
                     ->required()

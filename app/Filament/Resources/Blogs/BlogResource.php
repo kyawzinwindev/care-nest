@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Blogs;
 
+use UnitEnum;
 use App\Filament\Resources\Blogs\Pages\CreateBlog;
 use App\Filament\Resources\Blogs\Pages\EditBlog;
 use App\Filament\Resources\Blogs\Pages\ListBlogs;
@@ -21,10 +22,12 @@ class BlogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::DocumentText;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Website';
+
     #[Override]
     public static function getNavigationSort(): ?int
     {
-        return 6;
+        return 1;
     }
 
     public static function form(Schema $schema): Schema

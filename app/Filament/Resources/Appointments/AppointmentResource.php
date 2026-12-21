@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Appointments;
 
+use UnitEnum;
+use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Filament\Resources\Appointments\Pages\CreateAppointment;
 use App\Filament\Resources\Appointments\Pages\EditAppointment;
@@ -23,10 +25,12 @@ class AppointmentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::QueueList;
 
+    protected static string|UnitEnum|null $navigationGroup = 'Daily work';
+
     #[Override]
     public static function getNavigationSort(): ?int
     {
-        return 5;
+        return 1;
     }
 
     #[Override]
@@ -57,6 +61,26 @@ class AppointmentResource extends Resource
         return [
             //
         ];
+    }
+
+    /**
+     * Records waiting for a decision.
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::getEloquentQuery()->where('status', AppointmentStatus::PENDING)->count();
+
+        return $count ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return 'Waiting for review';
     }
 
     public static function getPages(): array
