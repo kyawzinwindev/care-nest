@@ -4,11 +4,15 @@ namespace App\Models;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Payment extends Model
 {
+    use Auditable, SoftDeletes;
+
     /** Receipts are financial records, so they never go on the public disk. */
     public const RECEIPT_DISK = 'local';
 

@@ -94,15 +94,7 @@ class AppointmentPolicy
      */
     public function restore(User $user, Appointment $appointment): bool
     {
-        if ($user->role === Role::ADMIN) {
-            return true;
-        }
-
-        if ($user->role === Role::DOCTOR) {
-            return $user->doctor && $user->doctor->id === $appointment->doctor_id;
-        }
-
-        return false;
+        return $user->isRoot();
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Appointments\Pages;
 
 use App\Enums\AppointmentStatus;
 use App\Exceptions\InvalidAppointmentTransition;
+use App\Models\AuditLog;
 use App\Services\AppointmentCancellationService;
 use App\Services\AppointmentTransitionService;
 use Filament\Notifications\Notification;
@@ -24,6 +25,16 @@ class EditAppointment extends EditRecord
         return [
             DeleteAction::make(),
         ];
+    }
+
+    #[Override]
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+
+        if (filled($this->getRecord()->prescription)) {
+            AuditLog::record('clinical_notes_viewed', $this->getRecord());
+        }
     }
 
     #[Override]

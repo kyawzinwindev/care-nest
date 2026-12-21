@@ -12,7 +12,9 @@ use Filament\Tables\Actions\BulkActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\RestoreAction;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\QueryException;
 
@@ -45,6 +47,10 @@ class AppointmentsTable
                     }),
             ])
             ->filters([
+                TrashedFilter::make()
+                    ->label('Archived records')
+                    ->visible(fn () => auth()->user()->isRoot()),
+
                 SelectFilter::make("doctor")
                     ->relationship(
                         'doctor',
@@ -97,11 +103,14 @@ class AppointmentsTable
                                 ->send();
                         }
                     }),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->label('Archive')
+                    ->modalDescription('The record is hidden, not erased, and can be restored.'),
+                RestoreAction::make(),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
                 ]),
             ]);
     }

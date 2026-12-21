@@ -57,7 +57,7 @@ class AppointmentForm
                     ->live()
                     ->default(fn() => auth()->user()?->role === Role::DOCTOR ? auth()->user()?->doctor?->id : null)
                     ->disabled(fn ($record) => $record !== null)
-                    ->dehydrated()
+                    ->dehydrated(fn ($component) => ! $component->isDisabled())
                     ->afterStateUpdated(fn(Set $set) => [
                         $set('service_id', null),
                         $set('schedule_id', null),
@@ -192,7 +192,7 @@ class AppointmentForm
                                 }
                                 return true; // Admins cannot edit prescription notes
                             })
-                            ->dehydrated(),
+                            ->dehydrated(fn ($component) => ! $component->isDisabled()),
                         Select::make('status')
                             ->label('Appointment Status')
                             ->options(fn ($record) => $record
@@ -223,7 +223,7 @@ class AppointmentForm
                                     }
                                 }
                             ])
-                            ->dehydrated(),
+                            ->dehydrated(fn ($component) => ! $component->isDisabled()),
                     ])
                     ->visible(fn ($record) => $record !== null),
             ]);

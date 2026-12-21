@@ -16,6 +16,12 @@ class AppointmentObserver
      */
     public function updating(Appointment $appointment): void
     {
+        $isClosed = $appointment->getOriginal('status')->allowedTransitions() === [];
+
+        if ($isClosed && $appointment->isDirty(['prescription', 'patient_id', 'doctor_id', 'service_id', 'time_slot_id'])) {
+            throw new InvalidAppointmentTransition('A finished or cancelled appointment cannot be changed.');
+        }
+
         if ($appointment->isDirty('status')) {
             $from = $appointment->getOriginal('status');
 
@@ -85,5 +91,18 @@ class AppointmentObserver
                 });
             }
         }
+    }
+
+    /**
+     * Archive and restore the payment together with its appointment.
+     */
+    public function deleted(Appointment $appointment): void
+    {
+        $appointment->payment()->first()?->delete();
+    }
+
+    public function restored(Appointment $appointment): void
+    {
+        $appointment->payment()->onlyTrashed()->first()?->restore();
     }
 }

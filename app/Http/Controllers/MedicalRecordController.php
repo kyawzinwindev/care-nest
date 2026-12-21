@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
+use App\Models\AuditLog;
 use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,8 @@ class MedicalRecordController extends Controller
 
         // 4. Load required relationships
         $appointment->load(['doctor.user', 'patient.user', 'service']);
+
+        AuditLog::record('medical_record_downloaded', $appointment);
 
         // 5. Compile HTML and generate PDF
         $pdf = Pdf::loadView('medical_record_pdf', compact('appointment'));

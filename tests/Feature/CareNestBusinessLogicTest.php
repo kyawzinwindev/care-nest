@@ -608,8 +608,8 @@ class CareNestBusinessLogicTest extends TestCase
         // Delete Appointment
         $appointment->delete();
 
-        // Assert both are deleted from database
-        $this->assertDatabaseMissing('appointments', ['id' => $appointment->id]);
-        $this->assertDatabaseMissing('payments', ['id' => $payment->id]);
+        // Assert both are archived rather than erased
+        $this->assertSoftDeleted($appointment);
+        $this->assertSoftDeleted($payment);
     }
 }
