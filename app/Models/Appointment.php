@@ -3,14 +3,18 @@
 namespace App\Models;
 
 use App\Enums\AppointmentStatus;
-use App\Enums\PaymentType;
+use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Appointment extends Model
 {
+    use Auditable, SoftDeletes;
+
     protected $fillable = [
         'patient_id',
         'doctor_id',
@@ -55,5 +59,30 @@ class Appointment extends Model
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    /**
+     * Why the patient cannot cancel this online, or null when they can.
+     */
+    public function patientCancellationProblem(): ?string
+    {
+        $startsAt = $this->time_slot->startsAt();
+        $notice = config('clinic.booking.cancellation_notice_hours');
+
+        return match (true) {
+            $startsAt->isPast() => 'This appointment has already started, so it can no longer be cancelled.',
+            $this->status === AppointmentStatus::CONFIRMED && now()->addHours($notice)->isAfter($startsAt) => "Confirmed appointments need {$notice} hours' notice to cancel online. Please contact the clinic.",
+            default => null,
+        };
+    }
+
+    /**
+     * Appointments still going ahead, or done, on today's date at the clinic.
+     */
+    public function scopeToday(Builder $query): void
+    {
+        $query->where('status', '<>', AppointmentStatus::CANCELLED)
+            ->whereHas('time_slot.schedule', fn (Builder $query) => $query
+                ->whereDate('date', now(config('clinic.timezone'))->toDateString()));
     }
 }

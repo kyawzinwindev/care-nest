@@ -27,6 +27,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // This is demo data with a well-known password. Use clinic:create-root in production.
+        if (app()->isProduction()) {
+            throw new \RuntimeException('The demo seeder must not run in production. Use: php artisan clinic:create-root');
+        }
+
         // 1. Root User
         User::create([
             'name' => 'Root User',

@@ -5,12 +5,17 @@ namespace App\Notifications;
 use App\Models\Appointment;
 use App\Channels\CustomDatabaseChannel;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Notification;
 
-class PaymentRejectedNotification extends Notification implements ShouldQueue
+class PaymentRejectedNotification extends Notification implements ShouldQueueAfterCommit
 {
     use Queueable;
+
+    public int $tries = 3;
+
+    /** @var array<int, int> */
+    public array $backoff = [60, 300];
 
     /**
      * Create a new notification instance.

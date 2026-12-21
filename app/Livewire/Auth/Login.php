@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Auth;
 
+use App\Livewire\Concerns\ThrottlesLogins;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Login extends Component
 {
+    use ThrottlesLogins;
+
     public string $email = '';
     public string $password = '';
 
@@ -19,18 +22,13 @@ class Login extends Component
     {
         $this->validate();
 
-        if (Auth::attempt(['email' => $this->email, 'password' => $this->password])) {
-            session()->regenerate();
-            
-            if (Auth::user()->role !== \App\Enums\Role::PATIENT) {
-                return $this->redirect('/admin');
-            }
-            
-            // Redirect to home or booking
-            return $this->redirectIntended('/');
+        $this->attemptLogin($this->email, $this->password, 'email');
+
+        if (Auth::user()->role !== \App\Enums\Role::PATIENT) {
+            return $this->redirect('/admin');
         }
 
-        $this->addError('email', 'The provided credentials do not match our records.');
+        return $this->redirectIntended('/');
     }
 
     public function render()

@@ -54,11 +54,11 @@ class TimeSlotsRelationManager extends RelationManager
                     ->badge()
                     ->searchable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->dateTime(timezone: config('clinic.timezone'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->dateTime(timezone: config('clinic.timezone'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 SelectColumn::make('status')

@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\PaymentReceiptController;
+use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
+use App\Livewire\Auth\ResetPassword;
 use App\Livewire\BookingWizard\BookingWizard;
 use App\Livewire\PatientAppointments;
 use App\Livewire\UserProfile;
@@ -24,6 +27,8 @@ Route::middleware(['patient.only'])->group(function () {
 
 Route::get('/login', Login::class)->name('login')->middleware('guest');
 Route::get('/register', Register::class)->name('register')->middleware('guest');
+Route::get('/forgot-password', ForgotPassword::class)->name('password.request')->middleware('guest');
+Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset')->middleware('guest');
 
 Route::post('/logout', function () {
     Auth::logout();
@@ -51,6 +56,10 @@ Route::middleware(['auth', 'patient.only'])->group(function () {
         ]);
     });
 });
+
+Route::get('/payments/{payment}/receipt', PaymentReceiptController::class)
+    ->name('payments.receipt')
+    ->middleware('auth');
 
 Route::get('/user-manual', function () {
     $path = public_path('manuals/user-manual.pdf');

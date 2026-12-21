@@ -8,6 +8,10 @@
             <p class="text-sm text-slate-400 mt-2 font-light">Enter your credentials to manage your clinic appointments</p>
         </div>
 
+        @if (session('status'))
+            <div class="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-2xl text-sm">{{ session('status') }}</div>
+        @endif
+
         <form wire:submit.prevent="login" class="space-y-6">
             <!-- Email -->
             <div>
@@ -38,6 +42,7 @@
         </form>
 
         <div class="mt-8 text-center text-sm text-slate-500">
+            <a href="{{ route('password.request') }}" class="block mb-3 text-cyan-400 hover:text-cyan-300 font-semibold transition-colors">Forgot your password?</a>
             Don't have an account? 
             <a href="{{ route('register') }}" class="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors">Register here</a>
         </div>

@@ -48,8 +48,11 @@ class PatientAppointments extends Component
 
         } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
             abort(403, $e->getMessage());
+        } catch (\InvalidArgumentException $e) {
+            session()->flash('error', $e->getMessage());
         } catch (\Exception $e) {
-            session()->flash('error', $e->getMessage() ?: 'Could not cancel appointment. Please try again.');
+            report($e);
+            session()->flash('error', 'Could not cancel appointment. Please try again.');
         }
     }
 

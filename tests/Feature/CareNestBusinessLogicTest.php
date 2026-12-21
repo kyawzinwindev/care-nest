@@ -48,7 +48,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         // 5. Create Appointment (Pending)
         $appointment = Appointment::create([
@@ -104,7 +105,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         // 5. Create Appointment (Confirmed)
         $appointment = Appointment::create([
@@ -148,7 +150,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         $appointment = Appointment::create([
             'patient_id' => $patient->id,
@@ -211,7 +214,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         $appointment = Appointment::create([
             'patient_id' => $patient->id,
@@ -265,7 +269,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         // 5. Create Appointment (Pending)
         $appointment = Appointment::create([
@@ -324,7 +329,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         $appointment = Appointment::create([
             'patient_id' => $patient->id,
@@ -371,7 +377,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         $appointment = Appointment::create([
             'patient_id' => $patient->id,
@@ -440,7 +447,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         // 6. Create Appointment for Patient 1 with Doctor 1
         $appointment = Appointment::create([
@@ -477,7 +485,7 @@ class CareNestBusinessLogicTest extends TestCase
         $this->assertEquals(AppointmentStatus::CANCELLED, $appointment->fresh()->status);
 
         // Reset status for further tests
-        $appointment->update(['status' => AppointmentStatus::PENDING]);
+        $appointment->updateQuietly(['status' => AppointmentStatus::PENDING]);
 
         // D. Doctor 1 can cancel their own appointment
         $this->actingAs($doctorUser1);
@@ -485,7 +493,7 @@ class CareNestBusinessLogicTest extends TestCase
         $this->assertEquals(AppointmentStatus::CANCELLED, $appointment->fresh()->status);
 
         // Reset status for further tests
-        $appointment->update(['status' => AppointmentStatus::PENDING]);
+        $appointment->updateQuietly(['status' => AppointmentStatus::PENDING]);
 
         // E. Admin can cancel any appointment
         $this->actingAs($adminUser);
@@ -516,12 +524,13 @@ class CareNestBusinessLogicTest extends TestCase
         // 4. Create Schedule and TimeSlot
         $schedule = Schedule::create([
             'doctor_id' => $doctor->id,
-            'date' => now()->addDay()->format('Y-m-d'),
+            'date' => now()->addDays(3)->format('Y-m-d'),
             'start_time' => '09:00:00',
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         // 5. Create Appointment (Confirmed)
         $appointment = Appointment::create([
@@ -581,7 +590,8 @@ class CareNestBusinessLogicTest extends TestCase
             'end_time' => '17:00:00',
             'slot_duration_minutes' => 60
         ]);
-        $timeSlot = TimeSlot::create(['schedule_id' => $schedule->id, 'start_time' => '10:00:00', 'end_time' => '11:00:00', 'status' => TimeSlotStatus::BOOKED]);
+        $timeSlot = $schedule->time_slots()->where('start_time', '10:00:00')->sole();
+        $timeSlot->update(['status' => TimeSlotStatus::BOOKED]);
 
         // 5. Create Appointment
         $appointment = Appointment::create([
@@ -608,8 +618,8 @@ class CareNestBusinessLogicTest extends TestCase
         // Delete Appointment
         $appointment->delete();
 
-        // Assert both are deleted from database
-        $this->assertDatabaseMissing('appointments', ['id' => $appointment->id]);
-        $this->assertDatabaseMissing('payments', ['id' => $payment->id]);
+        // Assert both are archived rather than erased
+        $this->assertSoftDeleted($appointment);
+        $this->assertSoftDeleted($payment);
     }
 }

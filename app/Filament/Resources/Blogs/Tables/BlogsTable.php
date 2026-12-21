@@ -33,7 +33,7 @@ class BlogsTable
 
                 TextColumn::make('created_at')
                     ->label('Created Date')
-                    ->dateTime()
+                    ->dateTime(timezone: config('clinic.timezone'))
                     ->sortable(),
             ])
             ->recordActions([

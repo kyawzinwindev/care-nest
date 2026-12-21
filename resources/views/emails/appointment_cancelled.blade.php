@@ -11,8 +11,13 @@ We are writing to confirm that your appointment at CareNest has been cancelled. 
 - **Time**: {{ $appointment->time_slot->start_time }} - {{ $appointment->time_slot->end_time }}
 - **Status**: Cancelled
 
+@if ($appointment->payment?->status === \App\Enums\PaymentStatus::REFUND_DUE)
 **Refund Information**:
-A full refund will be processed and credited back to your account or payment method within 3-5 business days.
+Your payment of THB {{ number_format($appointment->payment->amount, 2) }} is due for a full refund. The clinic will contact you to arrange it.
+@elseif ($appointment->payment?->status === \App\Enums\PaymentStatus::PENDING)
+**Refund Information**:
+Your payment had not been verified yet. If you already sent the money, the clinic will check it and arrange a refund.
+@endif
 
 If you did not request this cancellation or have any questions, please contact our clinic support immediately.
 

@@ -3,16 +3,19 @@
 namespace App\Filament\Resources\Appointments\Tables;
 
 use App\Enums\AppointmentStatus;
+use App\Enums\Role;
 use App\Enums\TimeSlotStatus;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Actions\EditAction;
-use Filament\Tables\Actions\DeleteAction;
-use Filament\Tables\Actions\DeleteBulkAction;
-use Filament\Tables\Actions\BulkActionGroup;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Actions\RestoreAction;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\QueryException;
 
@@ -45,7 +48,12 @@ class AppointmentsTable
                     }),
             ])
             ->filters([
+                TrashedFilter::make()
+                    ->label('Archived records')
+                    ->visible(fn () => auth()->user()->isRoot()),
+
                 SelectFilter::make("doctor")
+                    ->visible(fn () => auth()->user()->role !== Role::DOCTOR)
                     ->relationship(
                         'doctor',
                         'id',
@@ -61,7 +69,13 @@ class AppointmentsTable
                     ->relationship(
                         'patient',
                         'id',
-                        fn($query) => $query->with('user')
+                        fn ($query) => $query->with('user')->when(
+                            auth()->user()->role === Role::DOCTOR,
+                            fn ($query) => $query->whereHas(
+                                'appointment',
+                                fn ($query) => $query->where('doctor_id', auth()->user()->doctor?->id),
+                            ),
+                        )
                     )
                     ->getOptionLabelFromRecordUsing(
                         fn($record) => $record->user->name
@@ -97,11 +111,14 @@ class AppointmentsTable
                                 ->send();
                         }
                     }),
-                DeleteAction::make(),
+                DeleteAction::make()
+                    ->label('Archive')
+                    ->modalDescription('The record is hidden, not erased, and can be restored.'),
+                RestoreAction::make(),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
                 ]),
             ]);
     }

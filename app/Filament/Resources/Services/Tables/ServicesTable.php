@@ -34,7 +34,7 @@ class ServicesTable
                     ->label("Specialization")
                     ->formatStateUsing(fn($state) => $state?->label() ?? '')
                     ->searchable(),
-                TextColumn::make("created_at")->dateTime()
+                TextColumn::make("created_at")->dateTime(timezone: config('clinic.timezone'))
             ])
             ->filters([
                 SelectFilter::make('specialization')

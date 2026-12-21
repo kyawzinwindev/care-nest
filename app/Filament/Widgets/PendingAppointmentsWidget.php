@@ -24,7 +24,8 @@ class PendingAppointmentsWidget extends BaseWidget
         $user = auth()->user();
 
         $query = Appointment::query()
-            ->where('status', AppointmentStatus::PENDING);
+            ->where('status', AppointmentStatus::PENDING)
+            ->with(['patient.user', 'doctor.user', 'service', 'time_slot.schedule']);
 
         if ($user->role === Role::DOCTOR) {
             $query->where('doctor_id', $user->doctor?->id);

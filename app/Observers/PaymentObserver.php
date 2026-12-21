@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\Payment;
 use App\Enums\PaymentStatus;
 use App\Enums\AppointmentStatus;
+use App\Services\AppointmentTransitionService;
 
 class PaymentObserver
 {
@@ -15,10 +16,9 @@ class PaymentObserver
     {
         if ($payment->wasChanged('status') && $payment->status === PaymentStatus::PAID) {
             $appointment = $payment->appointment;
-            if ($appointment && $appointment->status !== AppointmentStatus::CONFIRMED) {
-                $appointment->update([
-                    'status' => AppointmentStatus::CONFIRMED,
-                ]);
+            // Never revive a cancelled appointment or reopen a finished one.
+            if ($appointment?->status === AppointmentStatus::PENDING) {
+                app(AppointmentTransitionService::class)->transition($appointment, AppointmentStatus::CONFIRMED);
             }
         }
     }

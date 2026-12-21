@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 
@@ -22,7 +23,7 @@ class Register extends Component
         'name' => 'required|string|max:255',
         'email' => 'required|string|email|max:255|unique:users',
         'password' => 'required|string|min:8',
-        'dob' => 'required|date',
+        'dob' => 'required|date|before:today',
         'weight' => 'required|numeric|min:1|max:500',
         'height' => 'required|numeric|min:1|max:300',
     ];
@@ -31,19 +32,23 @@ class Register extends Component
     {
         $this->validate();
 
-        $user = User::create([
-            'name' => $this->name,
-            'email' => $this->email,
-            'password' => Hash::make($this->password),
-            'role' => Role::PATIENT,
-        ]);
+        $user = DB::transaction(function () {
+            $user = User::create([
+                'name' => $this->name,
+                'email' => $this->email,
+                'password' => Hash::make($this->password),
+                'role' => Role::PATIENT,
+            ]);
 
-        Patient::create([
-            'user_id' => $user->id,
-            'dob' => $this->dob,
-            'weight' => $this->weight,
-            'height' => $this->height,
-        ]);
+            Patient::create([
+                'user_id' => $user->id,
+                'dob' => $this->dob,
+                'weight' => $this->weight,
+                'height' => $this->height,
+            ]);
+
+            return $user;
+        });
 
         Auth::login($user);
 

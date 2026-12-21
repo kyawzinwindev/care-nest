@@ -118,7 +118,7 @@
             <td class="meta-label">Status</td>
             <td class="meta-value" style="color: #15803d; font-weight: bold;">Finished</td>
             <td class="meta-label">Printed Date</td>
-            <td class="meta-value">{{ now()->format('M d, Y H:i') }}</td>
+            <td class="meta-value">{{ now(config('clinic.timezone'))->format('M d, Y H:i') }}</td>
         </tr>
     </table>
 

@@ -19,6 +19,23 @@ enum AppointmentStatus: string
         };
     }
 
+    /**
+     * @return array<int, self>
+     */
+    public function allowedTransitions(): array
+    {
+        return match ($this) {
+            self::PENDING => [self::CONFIRMED, self::CANCELLED],
+            self::CONFIRMED => [self::FINISHED, self::CANCELLED],
+            self::CANCELLED, self::FINISHED => [],
+        };
+    }
+
+    public function canTransitionTo(self $status): bool
+    {
+        return in_array($status, $this->allowedTransitions(), true);
+    }
+
     public static function options(): array
     {
         return collect(self::cases())

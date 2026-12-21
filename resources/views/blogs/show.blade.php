@@ -148,7 +148,7 @@
         <!-- Blog Body -->
         <div class="bg-slate-900/20 border border-slate-900/60 rounded-3xl p-6 sm:p-10 shadow-2xl relative">
             <div class="blog-content">
-                {!! $blog->description !!}
+                {!! str($blog->description)->sanitizeHtml() !!}
             </div>
 
             <!-- Footer Booking CTA -->

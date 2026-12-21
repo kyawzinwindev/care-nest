@@ -4,6 +4,9 @@ namespace App\Filament\Resources\Appointments\Schemas;
 
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
+use App\Models\Doctor;
+use App\Models\Patient;
+use App\Models\Payment;
 use App\Enums\TimeSlotStatus;
 use App\Enums\AppointmentStatus;
 use Filament\Forms\Components\Select;
@@ -29,11 +32,12 @@ class AppointmentForm
                         modifyQueryUsing: fn($query) => $query->whereHas(
                             'user',
                             fn($q) => $q->where('role', Role::PATIENT)
-                        )
+                        )->with('user')
                     )
                     ->getOptionLabelFromRecordUsing(
                         fn($record) => $record->user->name
                     )
+                    ->getSearchResultsUsing(fn (string $search) => self::searchByUser(Patient::class, $search))
                     ->searchable()
                     ->preload()
                     ->required()
@@ -45,18 +49,19 @@ class AppointmentForm
                         modifyQueryUsing: fn($query) => $query->whereHas(
                             'user',
                             fn($q) => $q->where('role', Role::DOCTOR)
-                        )
+                        )->with('user')
                     )
                     ->getOptionLabelFromRecordUsing(
                         fn($record) => $record->user->name
                     )
+                    ->getSearchResultsUsing(fn (string $search) => self::searchByUser(Doctor::class, $search))
                     ->searchable()
                     ->preload()
                     ->required()
                     ->live()
                     ->default(fn() => auth()->user()?->role === Role::DOCTOR ? auth()->user()?->doctor?->id : null)
                     ->disabled(fn ($record) => $record !== null)
-                    ->dehydrated()
+                    ->dehydrated(fn ($component) => ! $component->isDisabled())
                     ->afterStateUpdated(fn(Set $set) => [
                         $set('service_id', null),
                         $set('schedule_id', null),
@@ -95,7 +100,7 @@ class AppointmentForm
                     ->disabled(fn ($record) => $record !== null),
                 Select::make('schedule_id')
                     ->label("Available Schedules")
-                    ->options(function (Get $get) {
+                    ->options(function (Get $get, $record) {
 
                         $doctorId = $get('doctor_id');
 
@@ -105,7 +110,14 @@ class AppointmentForm
 
                         return \App\Models\Schedule::query()
                             ->where('doctor_id', $doctorId)
-                            ->pluck('date', 'id');
+                            ->when(! $record, fn ($query) => $query
+                                ->whereDate('date', '>=', now(config('clinic.timezone'))->toDateString()))
+                            ->orderBy('date')
+                            ->orderBy('start_time')
+                            ->get()
+                            ->mapWithKeys(fn ($schedule) => [
+                                $schedule->id => $schedule->date->format('D, M d, Y').' ('.substr($schedule->start_time, 0, 5).' - '.substr($schedule->end_time, 0, 5).')',
+                            ]);
                     })
                     ->required()
                     ->live()
@@ -156,19 +168,21 @@ class AppointmentForm
                         Select::make('payment_method')
                             ->label('Payment Method')
                             ->options(PaymentMethod::options())
+                            ->live()
                             ->required(),
                         TextInput::make('payment_amount')
                             ->label('Amount')
                             ->numeric()
-                            ->prefix('$')
+                            ->minValue(0)
+                            ->prefix('THB')
                             ->required(),
                         FileUpload::make('payment_screenshot')
                             ->label('Payslip Upload (Screenshot)')
                             ->image()
-                            ->disk('public')
+                            ->disk(Payment::RECEIPT_DISK)
                             ->directory('payments')
-                            ->visibility('public')
-                            ->required(),
+                            ->visibility('private')
+                            ->required(fn (Get $get) => $get('payment_method') !== PaymentMethod::CASH->value),
                     ])
                     ->visible(fn ($livewire) => $livewire instanceof \Filament\Resources\Pages\CreateRecord),
                 Section::make('Consultation & Prescription')
@@ -189,10 +203,14 @@ class AppointmentForm
                                 }
                                 return true; // Admins cannot edit prescription notes
                             })
-                            ->dehydrated(),
+                            ->dehydrated(fn ($component) => ! $component->isDisabled()),
                         Select::make('status')
                             ->label('Appointment Status')
-                            ->options(AppointmentStatus::options())
+                            ->options(fn ($record) => $record
+                                ? collect([$record->status, ...$record->status->allowedTransitions()])
+                                    ->mapWithKeys(fn (AppointmentStatus $status) => [$status->value => $status->label()])
+                                    ->all()
+                                : AppointmentStatus::options())
                             ->required()
                             ->disabled(function ($record) {
                                 if ($record && in_array($record->status, [AppointmentStatus::FINISHED, AppointmentStatus::CANCELLED])) {
@@ -216,9 +234,28 @@ class AppointmentForm
                                     }
                                 }
                             ])
-                            ->dehydrated(),
+                            ->dehydrated(fn ($component) => ! $component->isDisabled()),
                     ])
                     ->visible(fn ($record) => $record !== null),
             ]);
+    }
+
+    /**
+     * Patients and doctors keep their name and email on the related user.
+     *
+     * @param  class-string<Patient|Doctor>  $model
+     * @return array<int, string>
+     */
+    private static function searchByUser(string $model, string $search): array
+    {
+        return $model::query()
+            ->with('user')
+            ->whereHas('user', fn ($query) => $query
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%"))
+            ->limit(50)
+            ->get()
+            ->mapWithKeys(fn ($record) => [$record->id => "{$record->user->name} ({$record->user->email})"])
+            ->all();
     }
 }

@@ -9,15 +9,17 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Filament\Resources\Appointments\AppointmentResource;
 use App\Models\TimeSlot;
+use App\Services\AppointmentConfirmationNotifier;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
-use Illuminate\Support\Facades\DB;
 use Override;
 
 class CreateAppointment extends CreateRecord
 {
     protected static string $resource = AppointmentResource::class;
+
+    protected ?bool $hasDatabaseTransactions = true;
 
     protected array $paymentData = [];
 
@@ -53,22 +55,19 @@ class CreateAppointment extends CreateRecord
             return;
         }
 
-        DB::transaction(function () use ($timeSlotId) {
-            $timeSlot = TimeSlot::where('id', $timeSlotId)
-                ->lockForUpdate()
-                ->first();
+        // The page transaction holds this lock until the appointment has been saved.
+        $timeSlot = TimeSlot::whereKey($timeSlotId)->lockForUpdate()->first();
 
-            if (! $timeSlot || $timeSlot->status !== TimeSlotStatus::AVAILABLE) {
-                Notification::make()
-                    ->title('Time slot already booked')
-                    ->body('This time slot has just been booked by another user. Please select a different time slot.')
-                    ->danger()
-                    ->persistent()
-                    ->send();
+        if ($timeSlot?->status !== TimeSlotStatus::AVAILABLE) {
+            Notification::make()
+                ->title('Time slot already booked')
+                ->body('This time slot has just been booked by another user. Please select a different time slot.')
+                ->danger()
+                ->persistent()
+                ->send();
 
-                throw new Halt();
-            }
-        });
+            throw (new Halt)->rollBackDatabaseTransaction();
+        }
     }
 
     protected function afterCreate(): void
@@ -78,7 +77,7 @@ class CreateAppointment extends CreateRecord
         ]);
 
         // Create the associated Payment record
-        if ($this->paymentData['method'] && $this->paymentData['amount']) {
+        if ($this->paymentData['method'] && $this->paymentData['amount'] !== null) {
             \App\Models\Payment::create([
                 'appointment_id' => $this->record->id,
                 'amount' => $this->paymentData['amount'],
@@ -88,6 +87,8 @@ class CreateAppointment extends CreateRecord
                 'paid_at' => now(),
             ]);
         }
+
+        app(AppointmentConfirmationNotifier::class)->notify($this->record);
     }
 
     #[Override]

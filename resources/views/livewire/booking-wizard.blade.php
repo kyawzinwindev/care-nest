@@ -94,9 +94,6 @@
                                             <div>
                                                 <div class="flex justify-between items-start gap-4">
                                                     <span class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">{{ $service->name }}</span>
-                                                    @if ($service->required_prepayment)
-                                                        <span class="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded bg-violet-500/10 border border-violet-500/20 text-violet-400 shrink-0">Prepay Req</span>
-                                                    @endif
                                                 </div>
                                                 <p class="text-sm text-slate-400 mt-2 font-light leading-relaxed">{{ $service->description }}</p>
                                             </div>
@@ -216,10 +213,10 @@
                                         @endif
                                     @endforeach
                                 </div>
-                                @error('timeSlotId')
-                                    <span class="text-xs text-rose-500 mt-2 block">{{ $message }}</span>
-                                @enderror
                             @endif
+                            @error('timeSlotId')
+                                <span class="text-xs text-rose-500 mt-2 block">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
 
@@ -344,7 +341,7 @@
                                     </div>
                                     <div>
                                         <span class="text-xs text-slate-500 block">Scheduled Time Slot</span>
-                                        <span class="font-bold text-white">{{ Carbon\Carbon::parse($date)->format('M d, Y') }}</span>
+                                        <span class="font-bold text-white">{{ $this->selectedTimeSlot?->schedule->date->format('M d, Y') }}</span>
                                         <span class="text-xs text-cyan-400 block mt-0.5">{{ $this->selectedTimeSlot?->start_time }} - {{ $this->selectedTimeSlot?->end_time }}</span>
                                     </div>
                                     <div class="pt-4 border-t border-slate-800/80 flex justify-between items-center text-lg">
@@ -377,31 +374,33 @@
                         <!-- Payment details and upload -->
                         <div class="lg:col-span-2 space-y-6">
                             <div class="bg-slate-950/60 p-6 rounded-2xl border border-slate-800 space-y-6">
-                                <!-- Method Selection -->
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Select Payment Method</label>
-                                    <select wire:model="paymentMethod" class="w-full px-4 py-3.5 rounded-xl bg-slate-905 border border-slate-800 text-slate-200 focus:outline-none focus:border-cyan-500/60 transition-colors">
-                                        <option value="card">Credit / Debit Card</option>
-                                        <option value="qr">PromptPay QR Scan</option>
-                                    </select>
-                                </div>
-
-                                <!-- Transaction QR Mock / Details -->
-                                <div class="p-6 rounded-2xl bg-slate-900/40 border border-slate-800 text-center space-y-4">
-                                    <div class="text-xs text-slate-500 uppercase tracking-widest">CareNest Bank Account</div>
-                                    <div class="text-xl font-bold text-white font-mono">SCB Bank: 123-4-56789-0</div>
-                                    <div class="text-xs text-slate-500 uppercase tracking-widest pt-2">Or Scan PromptPay QR</div>
-                                    <!-- Simple mock QR block representing antigravity styles -->
-                                    <div class="mx-auto w-36 h-36 bg-white p-2 rounded-xl flex items-center justify-center shadow-lg relative group">
-                                        <!-- Mock QR lines represented beautifully -->
-                                        <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500/10 to-violet-500/10 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl"></div>
-                                        <div class="grid grid-cols-5 grid-rows-5 gap-2 w-full h-full text-slate-900">
-                                            @for ($i = 0; $i < 25; $i++)
-                                                <div class="rounded-sm {{ rand(0,1) ? 'bg-slate-900' : 'bg-slate-100' }}"></div>
-                                            @endfor
-                                        </div>
+                                @if (empty($this->paymentOptions))
+                                    <div class="p-6 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm text-center">
+                                        Online payment is not available right now. Please contact the clinic to book.
                                     </div>
-                                </div>
+                                @else
+                                    <div>
+                                        <label for="payment-method" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Select Payment Method</label>
+                                        <select id="payment-method" wire:model.live="paymentMethod" class="w-full px-4 py-3.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 focus:outline-none focus:border-cyan-500/60 transition-colors">
+                                            @foreach ($this->paymentOptions as $value => $label)
+                                                <option value="{{ $value }}">{{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('paymentMethod') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div class="p-6 rounded-2xl bg-slate-900/40 border border-slate-800 text-center space-y-3">
+                                        @if ($paymentMethod === App\Enums\PaymentMethod::QR->value)
+                                            <div class="text-xs text-slate-500 uppercase tracking-widest">Scan with your banking app</div>
+                                            <img src="{{ $this->promptPayQr }}" alt="PromptPay QR code" class="mx-auto w-52 h-52 bg-white p-2 rounded-xl">
+                                        @else
+                                            <div class="text-xs text-slate-500 uppercase tracking-widest">{{ config('clinic.payment.bank_name') }}</div>
+                                            <div class="text-xl font-bold text-white font-mono">{{ config('clinic.payment.account_number') }}</div>
+                                            <div class="text-sm text-slate-400">{{ config('clinic.payment.account_name') }}</div>
+                                        @endif
+                                        <div class="text-sm font-bold text-cyan-400">THB {{ number_format($this->selectedService?->price ?? 0, 2) }}</div>
+                                    </div>
+                                @endif
 
                                 <!-- Drag-and-drop file upload zone -->
                                 <div>
@@ -458,7 +457,7 @@
                                     </div>
                                 </div>
 
-                                <button wire:click="submitBooking" @if(!$screenshot) disabled @endif
+                                <button wire:click="submitBooking" @if(!$screenshot || empty($this->paymentOptions)) disabled @endif
                                     class="w-full py-3.5 px-4 font-bold rounded-xl text-slate-900 bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
                                     <span wire:loading.remove wire:target="submitBooking">Complete Booking</span>
                                     <span wire:loading wire:target="submitBooking" class="flex items-center gap-2">
