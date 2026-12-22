@@ -1,0 +1,66 @@
+# Render Blueprint: one free Docker web service. Secrets use `sync: false`,
+# so Render asks for them in the dashboard and they never live in git.
+services:
+  - type: web
+    name: carenest
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      # --- Required ---
+      - key: APP_KEY
+        sync: false            # php artisan key:generate --show
+      - key: APP_URL
+        sync: false            # e.g. https://carenest.onrender.com
+      - key: APP_NAME
+        value: CareNest
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: CLINIC_TIMEZONE
+        value: Asia/Bangkok
+
+      # --- Database (Aiven / TiDB Cloud MySQL) ---
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt   # Aiven: point at a Secret File instead
+
+      # --- Optional / demo ---
+      - key: CLINIC_DEMO_MODE
+        value: "false"
+      - key: CLINIC_DEMO_IN_PRODUCTION
+        value: "false"
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: RUN_QUEUE_WORKER
+        value: "true"
+      - key: RUN_SCHEDULER
+        value: "true"
