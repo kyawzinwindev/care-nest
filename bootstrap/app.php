@@ -11,6 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind Render's (or any) TLS-terminating proxy, so URLs and cookies use https.
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [
             \Illuminate\Session\Middleware\AuthenticateSession::class,
         ]);
